@@ -23,7 +23,7 @@ button{cursor:pointer;font-weight:900}
 .hide{display:none}
 .small{font-size:12px}
 .ring{position:relative;max-width:260px;margin:auto}.ring svg{width:100%;display:block}.ring .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.ring #clock{font-size:34px;line-height:1.3}#plant{line-height:1.1}
+.ring #clock{font-size:34px;line-height:1.3}
 #arc{stroke:var(--bg,#f7901e)}
 #goal-m,#goal-a{background:var(--bg,#f7901e)}
 .mood{font-size:12px;padding:4px}.nav{width:auto;margin:0;padding:2px 12px}
@@ -65,25 +65,22 @@ th{background:var(--bg,#f7901e)}
 </form>
 <div id="who" class="box hide">إنت منو؟<button type="button" data-w="m">محمد</button><button type="button" data-w="a">علي</button></div>
 <div id="app" class="hide">
-<div class="box" style="text-align:center">
-<div class="ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" fill="none" stroke="#eee" stroke-width="18"/><circle id="arc" cx="100" cy="100" r="88" fill="none" stroke-width="18" stroke-linecap="round" stroke-dasharray="552.9" stroke-dashoffset="552.9" transform="rotate(-90 100 100)"/></svg>
-<div class="in"><div id="plant">🌱</div><div id="clock">00:00:00</div><div class="small" id="ring-text">جاهز؟</div></div></div>
-<button id="toggle" class="go" type="button">ابدأ القراية</button>
-<button id="rest" class="hide" type="button">استراحة</button>
-<select id="subject"></select>
-<button id="add" type="button">+ مادة جديدة</button>
-<select id="focus"><option value="0">بدون تنبيه</option><option value="25">ركّز ٢٥ دقيقة</option><option value="45">ركّز ٤٥ دقيقة</option><option value="60">ركّز ساعة</option></select>
-<select id="tree"><option value="0">بدون تحدي الشجرة</option><option value="25">شجرة ٢٥ دقيقة</option><option value="45">شجرة ٤٥ دقيقة</option><option value="60">شجرة ساعة</option></select>
-<label class="small"><input id="group" type="checkbox" style="width:auto"> تحدي جماعي: إذا واحد طلع يخسر الاثنين</label>
-</div>
-<div class="box"><b>هسه منو دا يقرا؟</b><div id="now-m"></div><div class="small" id="last-m" style="margin-bottom:6px"></div><div id="now-a"></div><div class="small" id="last-a" style="margin-bottom:6px"></div></div>
-<div class="box" id="duel"></div>
 <h2>منو قرا أكثر؟</h2>
 <select id="range"><option value="today">اليوم</option><option value="week">هذا الأسبوع</option><option value="all">الكلي</option></select>
 <div class="two">
 <div class="box"><div id="crown-m">&nbsp;</div><img class="face" id="img-m" alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=="><div class="num" id="t-m">0</div><b>محمد</b><select class="mood" id="mood-m" aria-label="مزاج محمد"><option value="">شلون مزاجك اليوم؟</option><option>🔥 متحمس</option><option>😄 مرتاح</option><option>😐 عادي</option><option>😴 تعبان</option><option>😤 متضايق</option></select><div id="live-m">&nbsp;</div><div class="small" id="stat-m"></div></div>
 <div class="box"><div id="crown-a">&nbsp;</div><img class="face" id="img-a" alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=="><div class="num" id="t-a">0</div><b>علي</b><select class="mood" id="mood-a" aria-label="مزاج علي"><option value="">شلون مزاجك اليوم؟</option><option>🔥 متحمس</option><option>😄 مرتاح</option><option>😐 عادي</option><option>😴 تعبان</option><option>😤 متضايق</option></select><div id="live-a">&nbsp;</div><div class="small" id="stat-a"></div></div>
 </div>
+<div class="box"><b>هسه منو دا يقرا؟</b><div id="now-m"></div><div class="small" id="last-m" style="margin-bottom:6px"></div><div id="now-a"></div><div class="small" id="last-a" style="margin-bottom:6px"></div></div>
+<div class="box" style="text-align:center">
+<div class="ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" fill="none" stroke="#eee" stroke-width="18"/><circle id="arc" cx="100" cy="100" r="88" fill="none" stroke-width="18" stroke-linecap="round" stroke-dasharray="552.9" stroke-dashoffset="552.9" transform="rotate(-90 100 100)"/></svg>
+<div class="in"><div id="clock">00:00:00</div><div class="small" id="ring-text">جاهز؟</div></div></div>
+<button id="toggle" class="go" type="button">ابدأ القراية</button>
+<button id="rest" class="hide" type="button">استراحة</button>
+<select id="subject"></select>
+<button id="add" type="button">+ مادة جديدة</button>
+</div>
+<div class="box" id="duel"></div>
 <div class="box"><div>كم ساعة تريد تدرس اليوم؟</div>
 <select id="goal"></select>
 <div class="small" id="goal-text-m"></div><div class="bar"><div id="goal-m"></div></div>
@@ -163,7 +160,7 @@ function since() {
   if (r === "week") d.setDate(d.getDate() - d.getDay());
   return d.getTime();
 }
-let removeSession = () => {}, save = () => {}, failTree = () => {};
+let removeSession = () => {}, save = () => {};
 let calShift = 0;
 let histDay = null; // فارغ يعني اليوم
 // جلسات يوم معين ويا الجلسة الشغالة
@@ -311,24 +308,11 @@ function render() {
 }
 function tick() {
   if (!mine) return;
-  const rt = running(), goalMin = Number($("focus").value);
-  const me = players[mine] || {}, other = players[mine === "m" ? "a" : "m"] || {};
-  if (rt?.tree && rt.group && !rt.dead && other.failAt >= rt.began) failTree(false);
-  const grown = rt?.tree ? Math.min(1, elapsed(rt) / (rt.tree*60)) : Math.min(1, elapsed(rt) / 3600);
-  $("plant").textContent = rt?.dead ? "🥀" : grown >= 1 ? "🌳" : grown >= 0.66 ? "🪴" : grown >= 0.33 ? "🌿" : "🌱";
-  $("plant").style.fontSize = (24 + grown*36) + "px";
-  $("plant").title = `أشجار: ${me.trees || 0}`;
-  $("tree").disabled = $("group").disabled = !!rt;
+  const rt = running();
   $("clock").textContent = clock(elapsed(rt));
-  const span = (rt?.tree || goalMin || 60) * 60;
-  $("arc").style.strokeDashoffset = 552.9 * (1 - (rt ? Math.min(1, elapsed(rt)/span) : 0));
+  $("arc").style.strokeDashoffset = 552.9 * (1 - (rt ? Math.min(1, elapsed(rt)/3600) : 0));
   $("ring-text").textContent = !rt ? "جاهز؟" : rt.start ? rt.subject : "استراحة";
   IDS.forEach(w => { const m = players[w]?.mood; $("mood-"+w).value = m && m.day === day(Date.now()) ? m.v : ""; $("mood-"+w).disabled = w !== mine; });
-  if (rt?.start && goalMin) {
-    const key = goalMin + ":" + Math.floor(elapsed(rt) / (goalMin*60));
-    if (alerted && alerted !== key && !key.endsWith(":0")) { beep(); $("msg").textContent = "⏰ خلص وقت التركيز، خذ استراحة"; }
-    alerted = key;
-  } else alerted = null;
   const today = day(Date.now()), from = since();
   const w0 = new Date(today); w0.setDate(w0.getDate() - w0.getDay());
   const l0 = new Date(w0); l0.setDate(l0.getDate() - 7);
@@ -395,12 +379,6 @@ document.querySelectorAll("[data-ago]").forEach(b => b.onclick = () => {
 const setTheme = c => { document.body?.style.setProperty("--bg", c); $("theme").value = c; };
 try { const c = localStorage.getItem("theme"); if (c) setTheme(c); } catch {}
 $("theme").onchange = () => { setTheme($("theme").value); try { localStorage.setItem("theme", $("theme").value); } catch {} };
-let alerted = null, ac = null;
-function beep() {
-  navigator.vibrate?.(500);
-  if (!ac) return;
-  const o = ac.createOscillator(); o.connect(ac.destination); o.frequency.value = 880; o.start(); o.stop(ac.currentTime + 1);
-}
 $("goal").replaceChildren(...Array.from({length:12}, (_,i) => { const o = el("option", (i+1) + " ساعة"); o.value = i+1; return o; }));
 async function start() {
   const base = "https://www.gstatic.com/firebasejs/10.12.2/";
@@ -423,12 +401,11 @@ async function start() {
     if (s) D.setDoc(D.doc(db,"config","subjects"), {list:D.arrayUnion(s)}, {merge:true}).catch(fail);
   };
   $("toggle").onclick = () => {
-    ac ??= window.AudioContext ? new AudioContext() : null;
     const ref = D.doc(db,"players",mine), t = running();
     if (!t) {
       const subject = $("subject").value;
       if (!subject) return alert("ضيف مادة أولاً");
-      return D.updateDoc(ref, {timer:{subject, start:Date.now(), acc:0, began:Date.now(), tree:Number($("tree").value), group:$("group").checked}}).catch(fail);
+      return D.updateDoc(ref, {timer:{subject, start:Date.now(), acc:0, began:Date.now()}}).catch(fail);
     }
     const now = Date.now();
     const batch = D.writeBatch(db);
@@ -436,9 +413,7 @@ async function start() {
       at: now, subject: t.subject,
       secs: elapsed(t), ...(t.began ? {from:t.began} : {})
     });
-    const won = t.tree && !t.dead && elapsed(t) >= t.tree*60, lost = t.tree && !t.dead && !won;
-    batch.update(ref, {timer:null, ...(won ? {trees:(players[mine].trees||0)+1} : {}), ...(lost && t.group ? {failAt:now} : {})});
-    if (lost) alert("🥀 ذبلت الشجرة، وقّفت قبل الوقت. وقت قرايتك محفوظ.");
+    batch.update(ref, {timer:null});
     batch.commit().catch(fail);
   };
   $("rest").onclick = () => {
@@ -465,12 +440,6 @@ async function start() {
   };
   $("exam").onchange = () => D.setDoc(D.doc(db,"config","exam"), {date:$("exam").value}).catch(fail);
   save = patch => D.updateDoc(D.doc(db,"players",mine), patch).catch(fail);
-  failTree = tell => {
-    const t = running(); if (!t?.tree || t.dead || elapsed(t) >= t.tree*60) return;
-    t.dead = true;
-    D.updateDoc(D.doc(db,"players",mine), {"timer.dead":true, ...(tell && t.group ? {failAt:Date.now()} : {})}).catch(fail);
-  };
-  document.addEventListener("visibilitychange", () => { if (document.hidden && running()?.start) failTree(true); });
   IDS.forEach(w => $("mood-"+w).onchange = () => save({mood:{v:$("mood-"+w).value, day:day(Date.now())}}));
   $("cal-who").onchange = render;
   $("cal-prev").onclick = () => { calShift--; render(); };
