@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg,#f7901e);color:#141414;font-family:Cairo,sans-serif;font-weight:700;padding:14px;line-height:1.5}
+body{background:var(--bg,#f7901e);color:#141414;font-family:Cairo,sans-serif;font-weight:700;padding:14px 14px 90px;line-height:1.5}
 main{max-width:460px;margin:auto}
 .box{background:#fff;border:3px solid #141414;box-shadow:-5px 5px 0 #141414;padding:12px;margin:0 0 14px 5px}
 h1{font-size:24px;font-weight:900}h2{font-size:26px;font-weight:900;margin:16px 0 8px}
@@ -30,21 +30,27 @@ summary{cursor:pointer;font-weight:900;font-size:18px}.item{border-top:2px solid
 .week{display:flex;gap:6px;height:150px;align-items:flex-end;text-align:center;font-size:11px}
 .week>div{flex:1}.cols{display:flex;gap:2px;height:100px;align-items:flex-end}.cols>div{flex:1}
 #msg{font-size:14px}
-#heat{display:grid;grid-template-rows:repeat(7,11px);grid-auto-flow:column;grid-auto-columns:11px;gap:2px;width:max-content}
+#chat-open{position:fixed;left:14px;bottom:14px;width:60px;height:60px;border-radius:50%;background:#00bdf2;font-size:26px;padding:0;box-shadow:-4px 4px 0 #141414;z-index:9}
+#chat-open.new{background:#ff5a5a}
+#chat{position:fixed;left:10px;bottom:84px;width:min(360px,calc(100% - 20px));height:min(460px,70vh);display:flex;flex-direction:column;margin:0;z-index:9}
+#chat.hide,#chat-open.hide{display:none}
+#chat-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:8px 0}
+.bubble{max-width:80%;padding:6px 12px;border:2px solid #141414;border-radius:16px;align-self:flex-end;background:#eee;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.bubble.me{align-self:flex-start;background:#bfefff}
+#chat-form{display:flex;gap:6px}
+#chat-form input{flex:1;min-width:0}
+#chat-form button{width:auto}
 </style>
 </head>
 <body>
 <main>
 <div class="box"><h1>محمد وعلي</h1><div id="msg">ديحمّل…</div></div>
-
 <form id="login" class="box hide">
 <input id="email" type="email" placeholder="الإيميل" autocomplete="username" required>
 <input id="pass" type="password" placeholder="كلمة السر" autocomplete="current-password" required>
 <button class="go">دخول</button>
 </form>
-
 <div id="who" class="box hide">إنت منو؟<button type="button" data-w="m">محمد</button><button type="button" data-w="a">علي</button></div>
-
 <div id="app" class="hide">
 <div class="box" style="text-align:center">
 <div class="ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" fill="none" stroke="#eee" stroke-width="18"/><circle id="arc" cx="100" cy="100" r="88" fill="none" stroke="#00bdf2" stroke-width="18" stroke-linecap="round" stroke-dasharray="552.9" stroke-dashoffset="552.9" transform="rotate(-90 100 100)"/></svg>
@@ -69,8 +75,8 @@ summary{cursor:pointer;font-weight:900;font-size:18px}.item{border-top:2px solid
 <div class="small" id="goal-text-m"></div><div class="bar"><div id="goal-m" style="background:#00bdf2"></div></div>
 <div class="small" id="goal-text-a"></div><div class="bar"><div id="goal-a" style="background:#7b4dff"></div></div>
 <div id="champ" style="margin-top:8px"></div></div>
+<div id="report"></div>
 <div class="box">عد تنازلي للامتحان<div class="num" id="left">—</div><input id="exam" type="date"></div>
-<div class="box">آخر جلساتك<div id="log"></div></div>
 <div class="box">لون الموقع<select id="theme"><option value="#f7901e">برتقالي</option><option value="#4cc3ff">أزرق</option><option value="#5ed88a">أخضر</option><option value="#ff8fc7">وردي</option><option value="#b9a1ff">بنفسجي</option></select></div>
 <div class="box">صورتك<input id="photo" type="file" accept="image/*"></div>
 <h2>أيامي</h2>
@@ -79,11 +85,16 @@ summary{cursor:pointer;font-weight:900;font-size:18px}.item{border-top:2px solid
 <div class="cal" id="cal"></div><div id="cal-sum" style="text-align:center"></div>
 <div class="small">🟩 قريت نص هدفك أو أكثر · 🟥 ما قريت أو تكاسلت</div></div>
 <div class="box"><b>آخر ٧ أيام</b><div class="week" id="week"></div><div class="small">أزرق: محمد · بنفسجي: علي · الرقم بالساعات</div></div>
-<h2>كل مادة شكد؟</h2>
-<div class="box" id="subjects"></div>
 </div>
 <button id="out" class="hide" type="button">تسجيل خروج</button>
 </main>
+
+<button id="chat-open" class="hide" type="button">💬</button>
+<div id="chat" class="box hide">
+<b>دردشة محمد وعلي</b>
+<div id="chat-list"></div>
+<form id="chat-form"><input id="chat-text" placeholder="اكتب رسالة…" maxlength="500" autocomplete="off"><button class="go">إرسال</button></form>
+</div>
 
 <script type="module">
 const firebaseConfig = {
@@ -94,18 +105,15 @@ const firebaseConfig = {
   messagingSenderId: "160281252859",
   appId: "1:160281252859:web:8c698dc62cb9058251715e"
 };
-
 const $ = id => document.getElementById(id);
 const IDS = ["m","a"];
 const NAME = {m:"محمد", a:"علي"};
 const MAX = 6 * 3600; // أقصى مدة للجلسة الوحدة
 let players = {}, sessions = {m:[], a:[]}, list = [], mine = null;
-
 const show = (id, on) => $(id).classList.toggle("hide", !on);
 const fail = e => { $("msg").textContent = "صار خطأ: " + (e.code || e.message); };
 const clock = s => [s/3600, s%3600/60, s%60].map(n => String(Math.floor(n)).padStart(2,"0")).join(":");
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
-const dur = s => clock(s);
 const timerOf = w => { const t = players[w]?.timer; return t && (typeof t.start === "number" || typeof t.acc === "number") ? t : null; };
 const running = () => mine ? timerOf(mine) : null;
 const elapsed = t => t ? Math.min(MAX, Math.max(0, Math.floor(((t.acc || 0) + (t.start ? Date.now() - t.start : 0)) / 1000))) : 0;
@@ -114,8 +122,7 @@ const prevDay = ms => { const d = new Date(ms); d.setDate(d.getDate() - 1); retu
 const hm = ms => new Date(ms).toLocaleTimeString("ar-IQ", {hour:"numeric", minute:"2-digit"});
 const when = ms => { const d = day(ms), t = day(Date.now()); return d === t ? "اليوم" : d === prevDay(t) ? "أمس" : new Date(ms).toLocaleDateString("ar-IQ", {day:"numeric", month:"numeric"}); };
 const timeRange = x => `${when(x.at)} من ${hm(x.from || x.at - x.secs*1000)} إلى ${hm(x.at)}`;
-const between = (w, from, to, sub) => sessions[w].filter(s => s.at >= from && s.at < to && (!sub || s.subject === sub)).reduce((a,s) => a + (s.secs || 0), 0);
-
+const between = (w, from, to) => sessions[w].filter(s => s.at >= from && s.at < to).reduce((a,s) => a + (s.secs || 0), 0);
 function since() {
   const r = $("range").value;
   if (r === "all") return 0;
@@ -123,15 +130,61 @@ function since() {
   if (r === "week") d.setDate(d.getDate() - d.getDay());
   return d.getTime();
 }
-
 let removeSession = () => {}, save = () => {}, failTree = () => {};
-const STATUS = ["أقراه حالياً","أريد أقراه","خلصته","تركته"];
-const monthStart = () => { const d = new Date(); d.setHours(0,0,0,0); d.setDate(1); return d.getTime(); };
-const pagesSince = (w, from) => (players[w]?.log || []).filter(x => x.at >= from).reduce((a,x) => a + x.n, 0);
-const ask = (q, v = "") => prompt(q, v);
-const btn = (text, fn) => { const b = el("button", text); b.type = "button"; b.onclick = fn; return b; };
-
 let calShift = 0;
+
+function report() {
+  if (!mine) return;
+  const today = day(Date.now());
+  $("report").replaceChildren(...IDS.map(w => {
+    const box = el("div", "", "box");
+    box.style.borderTop = "12px solid " + (w === "m" ? "#00bdf2" : "#7b4dff");
+
+    const done = sessions[w].filter(x => x.at >= today)
+      .map(x => ({...x, from: x.from || x.at - x.secs*1000}));
+    const t = timerOf(w);
+    const all = t ? [...done, {subject:t.subject, secs:elapsed(t), from:t.began || Date.now() - elapsed(t)*1000, live:true}] : done;
+
+    box.append(el("h2", "تقرير " + NAME[w] + " اليوم"));
+    box.append(el("div", "مجموع القراية: " + clock(all.reduce((a,x) => a + x.secs, 0))));
+    if (!all.length) box.append(el("div", "ما قرا شي اليوم بعد", "small"));
+
+    [...new Set(all.map(x => x.subject))].forEach(sub => {
+      const items = all.filter(x => x.subject === sub);
+      const item = el("div", "", "item");
+      const start = Math.min(...items.map(x => x.from));
+      const end = items.some(x => x.live) ? "بعده ما خلص" : hm(Math.max(...items.map(x => x.at)));
+      item.append(
+        el("div", `📘 ${sub} · ${clock(items.reduce((a,x) => a + x.secs, 0))}`),
+        el("div", `بدأ: ${when(start)} ${hm(start)} · خلص: ${end}`, "small")
+      );
+      box.append(item);
+    });
+
+    const last = el("details", "", "item");
+    last.id = "last-list-" + w;
+    last.open = $(last.id)?.open ?? false;
+    last.append(el("summary", "آخر جلسات " + NAME[w]));
+    [...sessions[w]].sort((a,b) => b.at - a.at).slice(0,5).forEach(x => {
+      const row = el("div", "", "row item");
+      const info = el("div");
+      info.append(el("div", `${x.subject} · ${clock(x.secs)}`), el("div", timeRange(x), "small"));
+      row.append(info);
+      if (w === mine) {
+        const del = el("button", "مسح");
+        del.type = "button";
+        del.style.width = "auto";
+        del.style.padding = "0 12px";
+        del.onclick = () => removeSession(x.id);
+        row.append(del);
+      }
+      last.append(row);
+    });
+    box.append(last);
+    return box;
+  }));
+}
+
 function extras() {
   const who = $("cal-who").value, goal = (players[who]?.goal || 4) * 3600;
   const today = day(Date.now()), first = new Date(today); first.setDate(1); first.setMonth(first.getMonth() + calShift);
@@ -169,38 +222,12 @@ function extras() {
 }
 function render() {
   if (!mine) return;
-  const from = since();
-  const sum = (w, sub) => sessions[w].filter(s => s.at >= from && (!sub || s.subject === sub)).reduce((a,s) => a + (s.secs || 0), 0);
   const subs = [...new Set([...list, ...IDS.flatMap(w => sessions[w].map(s => s.subject))])].filter(Boolean);
   const chosen = running()?.subject || $("subject").value || subs[0];
   $("subject").replaceChildren(...subs.map(s => { const o = el("option", s); o.value = s; return o; }));
   if (chosen) $("subject").value = chosen;
-
   extras();
-  $("log").replaceChildren(...[...sessions[mine]].sort((x,y) => y.at - x.at).slice(0,5).map(x => {
-    const row = el("div", "", "row");
-    const del = el("button", "مسح"); del.style.width = "auto"; del.style.padding = "0 12px";
-    del.onclick = () => removeSession(x.id);
-    const info = el("div"); info.append(el("div", `${x.subject} · ${clock(x.secs)}`), el("div", timeRange(x), "small"));
-    row.append(info, del);
-    return row;
-  }));
-
-  $("subjects").replaceChildren(...subs.map(sub => {
-    const m = between("m", 0, Infinity, sub), a = between("a", 0, Infinity, sub);
-    const box = el("div"); box.style.padding = "6px 0";
-    const row = el("div", "", "row");
-    row.append(el("span", "محمد: " + dur(m)), el("span", "علي: " + dur(a)));
-    const bar = el("div", "", "bar");
-    [[m,"#00bdf2"],[a,"#7b4dff"]].forEach(([v,c]) => {
-      const part = el("div"); part.style.background = c;
-      part.style.width = (m+a ? v/(m+a)*100 : 0) + "%";
-      bar.append(part);
-    });
-    box.append(el("div", sub), row, bar);
-    return box;
-  }));
-
+  report();
   $("toggle").textContent = running() ? "وقّف واحفظ" : "ابدأ القراية";
   $("subject").disabled = !!running();
   $("goal").value = players[mine]?.goal || 4;
@@ -208,7 +235,6 @@ function render() {
   $("rest").textContent = running()?.start ? "استراحة" : "كمّل القراية";
   tick();
 }
-
 function tick() {
   if (!mine) return;
   const rt = running(), goalMin = Number($("focus").value);
@@ -240,7 +266,7 @@ function tick() {
     $("crown-"+w).textContent = total[w] > total[other] ? "👑 المتصدر" : "\u00a0";
     $("live-"+w).textContent = t ? (t.start ? "📖 دا يقرا" : "☕ استراحة") : "\u00a0";
     const points = Math.floor(between(w, 0, Infinity) / 360);
-    const days = new Set(sessions[w].map(s => day(s.at)));
+    const days = new Set(sessions[w].filter(s => s.secs >= 60).map(s => day(s.at)));
     let d = days.has(today) ? today : prevDay(today), streak = 0;
     while (days.has(d)) { streak++; d = prevDay(d); }
     $("stat-"+w).textContent = `مستوى ${Math.floor(points/60)+1} · ${points} نقطة · 🔥 ${streak} يوم`;
@@ -256,13 +282,13 @@ function tick() {
   $("champ").textContent = "🏆 بطل الأسبوع الماضي: " + (last[0] === last[1] ? "ماكو بعد" : NAME[IDS[last[0] > last[1] ? 0 : 1]]);
 }
 setInterval(tick, 1000);
+setInterval(report, 30000);
 $("range").value = "today";
 $("range").onchange = render;
 const setTheme = c => { document.body?.style.setProperty("--bg", c); $("theme").value = c; };
 try { const c = localStorage.getItem("theme"); if (c) setTheme(c); } catch {}
 $("theme").onchange = () => { setTheme($("theme").value); try { localStorage.setItem("theme", $("theme").value); } catch {} };
 let alerted = null, ac = null;
-
 function beep() {
   navigator.vibrate?.(500);
   if (!ac) return;
@@ -270,30 +296,36 @@ function beep() {
 }
 $("goal").replaceChildren(...Array.from({length:12}, (_,i) => { const o = el("option", (i+1) + " ساعة"); o.value = i+1; return o; }));
 
+// إبقاء الشاشة شغالة أثناء القراية
+let lock = null;
+setInterval(async () => {
+  if (running()?.start) {
+    if (!document.hidden && (!lock || lock.released)) {
+      try { lock = await navigator.wakeLock?.request("screen"); } catch {}
+    }
+  } else if (lock) { lock.release(); lock = null; }
+}, 2000);
+
 async function start() {
   const base = "https://www.gstatic.com/firebasejs/10.12.2/";
   const [A, U, D] = await Promise.all(["app","auth","firestore"].map(n => import(base + "firebase-" + n + ".js")));
   const app = A.initializeApp(firebaseConfig);
   const auth = U.getAuth(app), db = D.getFirestore(app);
-  let user = null, stops = [], listening = false;
-
+  let user = null, stops = [], listening = false, chatOn = false;
   $("login").onsubmit = e => {
     e.preventDefault();
     U.signInWithEmailAndPassword(auth, $("email").value.trim(), $("pass").value).catch(fail);
   };
   $("out").onclick = () => U.signOut(auth);
-
   document.querySelectorAll("[data-w]").forEach(b => b.onclick = () => {
     const w = b.dataset.w;
     if (players[w]) return alert("هذا الاسم مربوط بحساب ثاني");
     D.setDoc(D.doc(db,"players",w), {uid:user.uid, timer:null}).catch(fail);
   });
-
   $("add").onclick = () => {
     const s = (prompt("اسم المادة؟") || "").trim();
     if (s) D.setDoc(D.doc(db,"config","subjects"), {list:D.arrayUnion(s)}, {merge:true}).catch(fail);
   };
-
   $("toggle").onclick = () => {
     ac ??= window.AudioContext ? new AudioContext() : null;
     const ref = D.doc(db,"players",mine), t = running();
@@ -313,15 +345,12 @@ async function start() {
     if (lost) alert("🥀 ذبلت الشجرة، وقّفت قبل الوقت. وقت قرايتك محفوظ.");
     batch.commit().catch(fail);
   };
-
   $("rest").onclick = () => {
     const t = running(); if (!t) return;
     const now = Date.now(), acc = (t.acc || 0) + (t.start ? now - t.start : 0);
     D.updateDoc(D.doc(db,"players",mine), {timer:{...t, start:t.start ? null : now, acc}}).catch(fail);
   };
-
   $("goal").onchange = () => D.updateDoc(D.doc(db,"players",mine), {goal:Number($("goal").value)}).catch(fail);
-
   $("photo").onchange = async () => {
     const file = $("photo").files[0]; if (!file) return;
     try {
@@ -335,12 +364,10 @@ async function start() {
       $("msg").textContent = "انحفظت الصورة ✅";
     } catch (e) { fail(e); }
   };
-
   removeSession = id => {
     if (confirm("تمسح هاي الجلسة؟ ما ترجع")) D.deleteDoc(D.doc(db,"players",mine,"sessions",id)).catch(fail);
   };
   $("exam").onchange = () => D.setDoc(D.doc(db,"config","exam"), {date:$("exam").value}).catch(fail);
-
   save = patch => D.updateDoc(D.doc(db,"players",mine), patch).catch(fail);
   failTree = tell => {
     const t = running(); if (!t?.tree || t.dead || elapsed(t) >= t.tree*60) return;
@@ -352,6 +379,41 @@ async function start() {
   $("cal-who").onchange = render;
   $("cal-prev").onclick = () => { calShift--; render(); };
   $("cal-next").onclick = () => { calShift++; render(); };
+
+  // الشات
+  const chatFail = e => alert("خطأ بالشات: " + (e.code || e.message));
+  const down = () => $("chat-list").scrollTop = $("chat-list").scrollHeight;
+  $("chat-open").onclick = () => {
+    show("chat", $("chat").classList.contains("hide"));
+    $("chat-open").classList.remove("new");
+    down();
+  };
+  $("chat-form").onsubmit = e => {
+    e.preventDefault();
+    const text = $("chat-text").value.trim();
+    if (!text || !mine) return;
+    $("chat-text").value = "";
+    D.addDoc(D.collection(db,"chat"), {uid:user.uid, name:NAME[mine], text, at:Date.now()}).catch(chatFail);
+  };
+  function listenChat() {
+    chatOn = true;
+    show("chat-open", true);
+    let first = true;
+    const q = D.query(D.collection(db,"chat"), D.orderBy("at"), D.limitToLast(50));
+    stops.push(D.onSnapshot(q, snap => {
+      $("chat-list").replaceChildren(...snap.docs.map(d => {
+        const x = d.data(), own = x.uid === user?.uid;
+        const b = el("div", `${x.name} · ${hm(x.at)}\n${x.text}`, "bubble" + (own ? " me" : ""));
+        if (own) b.onclick = () => { if (confirm("تمسح الرسالة؟")) D.deleteDoc(d.ref).catch(chatFail); };
+        return b;
+      }));
+      const incoming = snap.docChanges().some(c => c.type === "added" && c.doc.data().uid !== user?.uid);
+      if (!first && incoming && $("chat").classList.contains("hide")) $("chat-open").classList.add("new");
+      first = false;
+      down();
+    }, chatFail));
+  }
+
   function listen() {
     stops.push(D.onSnapshot(D.doc(db,"config","exam"), snap => {
       const v = snap.data()?.date; $("exam").value = v || "";
@@ -370,12 +432,12 @@ async function start() {
       list = snap.data()?.list || []; render();
     }, fail));
   }
-
   U.onAuthStateChanged(auth, u => {
-    user = u; stops.forEach(f => f()); stops = []; listening = false;
+    user = u; stops.forEach(f => f()); stops = []; listening = false; chatOn = false;
     players = {}; sessions = {m:[], a:[]}; list = []; mine = null;
     IDS.forEach(w => $("img-"+w).src = "data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==");
     show("login", !u); show("out", !!u); show("app", false); show("who", false);
+    show("chat", false); show("chat-open", false); $("chat-list").replaceChildren();
     $("msg").textContent = u ? "ديحمّل…" : "سجّل دخولك";
     if (!u) return;
     stops.push(D.onSnapshot(D.collection(db,"players"), {includeMetadataChanges:true}, snap => {
@@ -384,6 +446,7 @@ async function start() {
       show("who", !mine); show("app", !!mine);
       $("msg").textContent = mine ? "هلا " + NAME[mine] : "اختار اسمك";
       if (mine && !listening && !snap.metadata.hasPendingWrites) listen();
+      if (mine && !chatOn && !snap.metadata.hasPendingWrites) listenChat();
       render();
     }, fail));
   });
