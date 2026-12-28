@@ -92,6 +92,8 @@ th{background:var(--bg,#f7901e)}
 <div class="box">عد تنازلي للامتحان<div class="num" id="left">—</div><input id="exam" type="date"></div>
 <div class="box">آخر جلساتك<div id="log"></div></div>
 <div id="report"></div>
+<h2>كل مادة شكد اليوم؟</h2>
+<div class="box" id="subjects"></div>
 <div class="box"><b>📅 جدول القراية</b>
 <select id="hist-who"><option value="m">جدول محمد</option><option value="a">جدول علي</option></select>
 <div class="three"><button type="button" data-ago="0">اليوم</button><button type="button" data-ago="1">البارحة</button><button type="button" data-ago="7">قبل أسبوع</button></div>
@@ -106,8 +108,6 @@ th{background:var(--bg,#f7901e)}
 <div class="row" style="align-items:center"><button class="nav" id="cal-prev" type="button">السابق</button><b id="cal-title"></b><button class="nav" id="cal-next" type="button">التالي</button></div>
 <div class="cal" id="cal"></div><div id="cal-sum" style="text-align:center"></div>
 <div class="small">🟩 قريت نص هدفك أو أكثر · 🟥 ما قريت أو تكاسلت</div></div>
-<h2>كل مادة شكد اليوم؟</h2>
-<div class="box" id="subjects"></div>
 </div>
 <button id="out" class="hide" type="button">تسجيل خروج</button>
 </main>
@@ -133,7 +133,7 @@ const IDS = ["m","a"];
 const NAME = {m:"محمد", a:"علي"};
 const COLOR = {m:"var(--bg,#f7901e)", a:"var(--bg,#f7901e)"};
 const STRIPES = "repeating-linear-gradient(45deg, var(--bg,#f7901e) 0 6px, #fff 6px 10px)";
-const DUEL = {m:"#0057ff", a:"#ff0000"}; // لوني تحدي اليوم
+const DUEL = {me:"#0057ff", other:"#ff0000"}; // تحدي اليوم: أنا أزرق والآخر أحمر
 const MAX = 6 * 3600; // أقصى مدة للجلسة الوحدة
 const STICKERS = {
   "1f602":"😂", "1f923":"🤣", "1f60d":"😍", "1f970":"🥰", "1f60e":"😎",
@@ -215,10 +215,12 @@ function report() {
   const data = {m:dayList("m", today), a:dayList("a", today)};
   const m = total(data.m), a = total(data.a);
   // تحدي اليوم
+  const colorOf = w => w === mine ? DUEL.me : DUEL.other;
+  const mark = w => w === mine ? "🟦" : "🟥";
   const names = el("div", "", "row");
-  names.append(el("span", "🟦 محمد " + clock(m)), el("span", "🟥 علي " + clock(a)));
+  names.append(el("span", `${mark("m")} محمد ${clock(m)}`), el("span", `${mark("a")} علي ${clock(a)}`));
   $("duel").replaceChildren(
-    el("b", "⚔️ تحدي اليوم"), names, splitBar(m, a, DUEL.m, DUEL.a),
+    el("b", "⚔️ تحدي اليوم"), names, splitBar(m, a, colorOf("m"), colorOf("a")),
     el("div", m === a ? "🤝 متعادلين" : `👑 ${NAME[m > a ? "m" : "a"]} متقدم بـ ${clock(Math.abs(m-a))}`)
   );
   // كل مادة شكد اليوم
