@@ -30,6 +30,7 @@ summary{cursor:pointer;font-weight:900;font-size:18px}.item{border-top:2px solid
 .week{display:flex;gap:6px;height:150px;align-items:flex-end;text-align:center;font-size:11px}
 .week>div{flex:1}.cols{display:flex;gap:2px;height:100px;align-items:flex-end}.cols>div{flex:1}
 #msg{font-size:14px}
+#heat{display:grid;grid-template-rows:repeat(7,11px);grid-auto-flow:column;grid-auto-columns:11px;gap:2px;width:max-content}
 #chat-open{position:fixed;left:14px;bottom:14px;width:60px;height:60px;padding:0;border-radius:50%;background:#00bdf2;font-size:26px;box-shadow:-4px 4px 0 #141414;z-index:9}
 #chat-open.new{background:#ff5a5a}
 #chat{position:fixed;left:10px;bottom:84px;width:min(360px,calc(100% - 20px));height:min(480px,70vh);display:flex;flex-direction:column;margin:0;z-index:9}
@@ -77,11 +78,9 @@ summary{cursor:pointer;font-weight:900;font-size:18px}.item{border-top:2px solid
 <div class="small" id="goal-text-m"></div><div class="bar"><div id="goal-m" style="background:#00bdf2"></div></div>
 <div class="small" id="goal-text-a"></div><div class="bar"><div id="goal-a" style="background:#7b4dff"></div></div>
 <div id="champ" style="margin-top:8px"></div></div>
-<h2>كل مادة شكد اليوم؟</h2>
-<div class="box" id="subjects"></div>
-<h2>تقرير اليوم</h2>
-<div id="report"></div>
 <div class="box">عد تنازلي للامتحان<div class="num" id="left">—</div><input id="exam" type="date"></div>
+<div class="box">آخر جلساتك<div id="log"></div></div>
+<div id="report"></div>
 <div class="box">لون الموقع<select id="theme"><option value="#f7901e">برتقالي</option><option value="#4cc3ff">أزرق</option><option value="#5ed88a">أخضر</option><option value="#ff8fc7">وردي</option><option value="#b9a1ff">بنفسجي</option></select></div>
 <div class="box">صورتك<input id="photo" type="file" accept="image/*"></div>
 <h2>أيامي</h2>
@@ -90,6 +89,8 @@ summary{cursor:pointer;font-weight:900;font-size:18px}.item{border-top:2px solid
 <div class="cal" id="cal"></div><div id="cal-sum" style="text-align:center"></div>
 <div class="small">🟩 قريت نص هدفك أو أكثر · 🟥 ما قريت أو تكاسلت</div></div>
 <div class="box"><b>آخر ٧ أيام</b><div class="week" id="week"></div><div class="small">أزرق: محمد · بنفسجي: علي · الرقم بالساعات</div></div>
+<h2>كل مادة شكد اليوم؟</h2>
+<div class="box" id="subjects"></div>
 </div>
 <button id="out" class="hide" type="button">تسجيل خروج</button>
 </main>
@@ -188,7 +189,7 @@ function report() {
   $("report").replaceChildren(...IDS.map(w => {
     const box = el("div", "", "box");
     box.style.borderTop = "12px solid " + COLOR[w];
-    box.append(el("b", "📋 قسم " + NAME[w]), el("div", "مجموع اليوم: " + clock(total(data[w]))));
+    box.append(el("b", "📋 تقرير " + NAME[w] + " اليوم"), el("div", "المجموع: " + clock(total(data[w]))));
     if (!data[w].length) box.append(el("div", "ما قرا شي اليوم بعد", "small"));
     data[w].forEach(x => {
       const item = el("div", "", "item");
@@ -204,15 +205,8 @@ function report() {
     last.open = $(last.id)?.open ?? false;
     last.append(el("summary", "آخر جلسات " + NAME[w]));
     [...sessions[w]].sort((x,y) => y.at - x.at).slice(0,5).forEach(x => {
-      const row = el("div", "", "row item"), info = el("div");
-      info.append(el("div", `${x.subject} · ${clock(x.secs)}`), el("div", timeRange(x), "small"));
-      row.append(info);
-      if (w === mine) {
-        const del = el("button", "مسح");
-        del.type = "button"; del.style.width = "auto"; del.style.padding = "0 12px";
-        del.onclick = () => removeSession(x.id);
-        row.append(del);
-      }
+      const row = el("div", "", "item");
+      row.append(el("div", `${x.subject} · ${clock(x.secs)}`), el("div", timeRange(x), "small"));
       last.append(row);
     });
     box.append(last);
@@ -263,6 +257,14 @@ function render() {
   if (chosen) $("subject").value = chosen;
   extras();
   report();
+  $("log").replaceChildren(...[...sessions[mine]].sort((x,y) => y.at - x.at).slice(0,5).map(x => {
+    const row = el("div", "", "row");
+    const del = el("button", "مسح"); del.style.width = "auto"; del.style.padding = "0 12px";
+    del.onclick = () => removeSession(x.id);
+    const info = el("div"); info.append(el("div", `${x.subject} · ${clock(x.secs)}`), el("div", timeRange(x), "small"));
+    row.append(info, del);
+    return row;
+  }));
   $("toggle").textContent = running() ? "وقّف واحفظ" : "ابدأ القراية";
   $("subject").disabled = !!running();
   $("goal").value = players[mine]?.goal || 4;
