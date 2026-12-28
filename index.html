@@ -131,7 +131,8 @@ const firebaseConfig = {
 const $ = id => document.getElementById(id);
 const IDS = ["m","a"];
 const NAME = {m:"محمد", a:"علي"};
-const COLOR = {m:"var(--bg,#f7901e)", a:"#7b4dff"};
+const COLOR = {m:"var(--bg,#f7901e)", a:"var(--bg,#f7901e)"};
+const STRIPES = "repeating-linear-gradient(45deg, var(--bg,#f7901e) 0 6px, #fff 6px 10px)";
 const MAX = 6 * 3600; // أقصى مدة للجلسة الوحدة
 const STICKERS = {
   "1f602":"😂", "1f923":"🤣", "1f60d":"😍", "1f970":"🥰", "1f60e":"😎",
@@ -176,7 +177,7 @@ function dayList(w, date) {
 const total = items => items.reduce((a,x) => a + x.secs, 0);
 function splitBar(m, a) {
   const bar = el("div", "", "bar");
-  [[m,COLOR.m],[a,COLOR.a]].forEach(([v,c]) => {
+  [[m,COLOR.m],[a,STRIPES]].forEach(([v,c]) => {
     const part = el("div"); part.style.background = c;
     part.style.width = (m+a ? v/(m+a)*100 : 0) + "%";
     bar.append(part);
