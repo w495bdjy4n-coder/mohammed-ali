@@ -14,8 +14,9 @@ h1{font-size:24px;font-weight:900}h2{font-size:26px;font-weight:900;margin:16px 
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center;margin-top:12px}
 .num{font-size:34px;font-weight:900;line-height:1.4}
 button,select,input{font:inherit;border:3px solid #141414;border-radius:30px;padding:9px 14px;width:100%;margin-top:8px;background:#fff;color:#141414}
+input[type=date]{display:block;max-width:100%;min-width:0;min-height:50px;-webkit-appearance:none;appearance:none;text-align:center}
 button{cursor:pointer;font-weight:900}
-.go{background:#00bdf2;font-size:20px}
+.go{background:var(--bg,#f7901e);font-size:20px}
 .bar{display:flex;height:14px;border:2px solid #141414;background:#eee}
 .row{display:flex;justify-content:space-between;gap:8px;font-size:13px}
 #clock{font-size:46px;font-weight:900;text-align:center;direction:ltr}
@@ -34,17 +35,24 @@ table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px;text-al
 th,td{border:2px solid #141414;padding:5px 3px;overflow-wrap:anywhere}
 th{background:var(--bg,#f7901e)}
 #msg{font-size:14px}
-#chat-open{position:fixed;left:14px;bottom:14px;width:60px;height:60px;padding:0;border-radius:50%;background:#00bdf2;font-size:26px;box-shadow:-4px 4px 0 #141414;z-index:9}
-#chat-open.new{background:#ff5a5a}
-#chat{position:fixed;left:10px;bottom:84px;width:min(360px,calc(100% - 20px));height:min(480px,70vh);display:flex;flex-direction:column;margin:0;z-index:9}
+#chat-open{position:fixed;left:14px;bottom:14px;width:60px;height:60px;padding:0;border-radius:50%;background:var(--bg,#f7901e);font-size:26px;box-shadow:-4px 4px 0 #141414;z-index:9}
+#chat-open.new::after{content:"";position:absolute;top:-4px;right:-4px;width:20px;height:20px;border-radius:50%;background:#e00000;border:3px solid #fff}
+#chat{position:fixed;left:10px;bottom:84px;width:min(360px,calc(100% - 20px));height:min(560px,75vh);display:flex;flex-direction:column;margin:0;z-index:9}
 #chat.hide,#chat-open.hide{display:none}
 #chat-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:8px 0}
-.bubble{max-width:80%;padding:5px 12px;border:2px solid #141414;border-radius:16px;align-self:flex-end;background:#eee;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
-.bubble.me{align-self:flex-start;background:#bfefff}
+.bubble{flex-shrink:0;max-width:80%;padding:5px 12px;border:2px solid #141414;border-radius:16px;align-self:flex-end;background:#eee;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.bubble.me{align-self:flex-start;background:var(--bg,#f7901e)}
+.bubble.sticker{border:0;background:none;padding:0;text-align:center}
+.bubble.sticker img{display:block;width:110px;height:110px}
+.big-emoji{font-size:72px;line-height:1.3}
 #chat-quick,#chat-form{display:flex;gap:6px}
 #chat-quick button{padding:2px}
 #chat-form input{flex:1;min-width:0}
 #chat-form button{width:auto}
+#stickers{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;height:170px;flex-shrink:0;overflow-y:auto;border-top:2px solid #141414;margin-top:8px;padding-top:6px}
+#stickers.hide{display:none}
+#stickers button{margin:0;padding:2px;border:0;background:none;aspect-ratio:1;font-size:30px}
+#stickers img{display:block;width:100%;height:100%}
 </style>
 </head>
 <body>
@@ -103,15 +111,14 @@ th{background:var(--bg,#f7901e)}
 </div>
 <button id="out" class="hide" type="button">تسجيل خروج</button>
 </main>
-
 <button id="chat-open" class="hide" type="button">💬</button>
 <div id="chat" class="box hide">
 <b>دردشة محمد وعلي</b>
 <div id="chat-list"></div>
 <div id="chat-quick"><button type="button">🔥</button><button type="button">👏</button><button type="button">💪</button><button type="button">☕</button><button type="button">📚</button></div>
-<form id="chat-form"><input id="chat-text" placeholder="اكتب رسالة…" maxlength="500" autocomplete="off"><button class="go">إرسال</button></form>
+<form id="chat-form"><button type="button" id="sticker-btn" aria-label="ملصقات">😀</button><input id="chat-text" placeholder="اكتب رسالة…" maxlength="500" autocomplete="off"><button class="go">إرسال</button></form>
+<div id="stickers" class="hide"></div>
 </div>
-
 <script type="module">
 const firebaseConfig = {
   apiKey: "AIzaSyAIkHsymk4TquZe24RO5MZt9f4Xt0Ooe4k",
@@ -124,8 +131,15 @@ const firebaseConfig = {
 const $ = id => document.getElementById(id);
 const IDS = ["m","a"];
 const NAME = {m:"محمد", a:"علي"};
-const COLOR = {m:"#00bdf2", a:"#7b4dff"};
+const COLOR = {m:"var(--bg,#f7901e)", a:"#7b4dff"};
 const MAX = 6 * 3600; // أقصى مدة للجلسة الوحدة
+const STICKERS = {
+  "1f602":"😂", "1f923":"🤣", "1f60d":"😍", "1f970":"🥰", "1f60e":"😎",
+  "1f62d":"😭", "1f621":"😡", "1f634":"😴", "1f914":"🤔", "1f92f":"🤯",
+  "1f631":"😱", "1f973":"🥳", "1f913":"🤓", "1fae1":"🫡", "1f921":"🤡",
+  "1f480":"💀", "1f525":"🔥", "2764_fe0f":"❤️", "1f44d":"👍", "1f44e":"👎",
+  "1f44f":"👏", "1f4aa":"💪", "1f64f":"🙏", "1f389":"🎉", "1f4af":"💯"
+};
 let players = {}, sessions = {m:[], a:[]}, list = [], mine = null, messages = [];
 const show = (id, on) => $(id).classList.toggle("hide", !on);
 const fail = e => { $("msg").textContent = "صار خطأ: " + (e.code || e.message); };
@@ -150,7 +164,6 @@ function since() {
 let removeSession = () => {}, save = () => {}, failTree = () => {};
 let calShift = 0;
 let histDay = null; // فارغ يعني اليوم
-
 // جلسات يوم معين ويا الجلسة الشغالة
 function dayList(w, date) {
   const end = new Date(date); end.setDate(end.getDate() + 1);
@@ -170,7 +183,6 @@ function splitBar(m, a) {
   });
   return bar;
 }
-
 const iso = ms => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
 function drawHistory() {
   if (!mine) return;
@@ -195,13 +207,11 @@ function drawHistory() {
     ...subs.map(sub => el("div", `📘 ${sub}: ${clock(total(items.filter(x => x.subject === sub)))}`, "small"))
   );
 }
-
 function report() {
   if (!mine) return;
   const today = day(Date.now());
   const data = {m:dayList("m", today), a:dayList("a", today)};
   const m = total(data.m), a = total(data.a);
-
   // تحدي اليوم
   const names = el("div", "", "row");
   names.append(el("span", "محمد " + clock(m)), el("span", "علي " + clock(a)));
@@ -209,7 +219,6 @@ function report() {
     el("b", "⚔️ تحدي اليوم"), names, splitBar(m, a),
     el("div", m === a ? "🤝 متعادلين" : `👑 ${NAME[m > a ? "m" : "a"]} متقدم بـ ${clock(Math.abs(m-a))}`)
   );
-
   // كل مادة شكد اليوم
   const subs = [...new Set([...data.m, ...data.a].map(x => x.subject))];
   $("subjects").replaceChildren(...subs.map(sub => {
@@ -221,7 +230,6 @@ function report() {
     return box;
   }));
   if (!subs.length) $("subjects").append(el("div", "ماكو قراية اليوم بعد"));
-
   // قسم محمد وقسم علي
   $("report").replaceChildren(...IDS.map(w => {
     const box = el("div", "", "box");
@@ -236,7 +244,6 @@ function report() {
       );
       box.append(item);
     });
-
     const last = el("details", "", "item");
     last.id = "last-list-" + w;
     last.open = $(last.id)?.open ?? false;
@@ -249,10 +256,8 @@ function report() {
     box.append(last);
     return box;
   }));
-
   drawHistory();
 }
-
 function extras() {
   const who = $("cal-who").value, goal = (players[who]?.goal || 4) * 3600;
   const today = day(Date.now()), first = new Date(today); first.setDate(1); first.setMonth(first.getMonth() + calShift);
@@ -346,9 +351,24 @@ function tick() {
   const last = IDS.map(w => between(w, l0.getTime(), w0.getTime()));
   $("champ").textContent = "🏆 بطل الأسبوع الماضي: " + (last[0] === last[1] ? "ماكو بعد" : NAME[IDS[last[0] > last[1] ? 0 : 1]]);
 }
+// الملصقات
+function stickerImg(code) {
+  const img = el("img");
+  img.alt = STICKERS[code];
+  img.loading = "lazy";
+  img.onerror = () => img.replaceWith(el("span", STICKERS[code], "big-emoji"));
+  img.src = `https://fonts.gstatic.com/s/e/notoemoji/latest/${code}/512.webp`;
+  return img;
+}
 function drawChat() {
-  $("chat-list").replaceChildren(...messages.map(x =>
-    el("div", `${NAME[x.w]} · ${when(x.at)} ${hm(x.at)}\n${x.text}`, "bubble" + (x.w === mine ? " me" : ""))));
+  $("chat-list").replaceChildren(...messages.map(x => {
+    const info = `${NAME[x.w]} · ${when(x.at)} ${hm(x.at)}`;
+    const mineClass = x.w === mine ? " me" : "";
+    if (!STICKERS[x.sticker]) return el("div", `${info}\n${x.text}`, "bubble" + mineClass);
+    const box = el("div", "", "bubble sticker" + mineClass);
+    box.append(stickerImg(x.sticker), el("div", info, "small"));
+    return box;
+  }));
   $("chat-list").scrollTop = $("chat-list").scrollHeight;
 }
 setInterval(tick, 1000);
@@ -451,12 +471,11 @@ async function start() {
   $("cal-who").onchange = render;
   $("cal-prev").onclick = () => { calShift--; render(); };
   $("cal-next").onclick = () => { calShift++; render(); };
-
   // الشات
   const chatFail = e => alert("خطأ بالشات: " + (e.code || e.message));
-  async function send(text) {
+  async function send(text, sticker) {
     if (!text || !mine) return;
-    const ref = D.doc(db,"config","chat"), msg = {w:mine, text, at:Date.now()};
+    const ref = D.doc(db,"config","chat"), msg = {w:mine, text, at:Date.now(), ...(sticker ? {sticker} : {})};
     try {
       if (messages.length < 150) await D.setDoc(ref, {list:D.arrayUnion(msg)}, {merge:true});
       else await D.setDoc(ref, {list:[...messages.slice(-99), msg]});
@@ -469,12 +488,23 @@ async function start() {
     send(text);
   };
   document.querySelectorAll("#chat-quick button").forEach(b => b.onclick = () => send(b.textContent));
+  $("stickers").replaceChildren(...Object.keys(STICKERS).map(code => {
+    const b = el("button");
+    b.type = "button";
+    b.append(stickerImg(code));
+    b.onclick = () => { show("stickers", false); send(STICKERS[code], code); };
+    return b;
+  }));
+  $("sticker-btn").onclick = () => {
+    show("stickers", $("stickers").classList.contains("hide"));
+    $("chat-list").scrollTop = $("chat-list").scrollHeight;
+  };
   $("chat-open").onclick = () => {
     show("chat", $("chat").classList.contains("hide"));
+    show("stickers", false);
     $("chat-open").classList.remove("new");
     drawChat();
   };
-
   function listen() {
     $("hist-who").value = mine;
     stops.push(D.onSnapshot(D.doc(db,"config","exam"), snap => {
