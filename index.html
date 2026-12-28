@@ -23,19 +23,22 @@ button{cursor:pointer;font-weight:900}
 .small{font-size:12px}
 .ring{position:relative;max-width:260px;margin:auto}.ring svg{width:100%;display:block}.ring .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .ring #clock{font-size:34px;line-height:1.3}#plant{line-height:1.1}
+#arc{stroke:var(--bg,#f7901e)}
+#goal-m,#goal-a{background:var(--bg,#f7901e)}
 .mood{font-size:12px;padding:4px}.nav{width:auto;margin:0;padding:2px 12px}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0;text-align:center;font-size:12px}.cal>div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px}
 summary{cursor:pointer;font-weight:900;font-size:18px}.item{border-top:2px solid #141414;padding:8px 0;margin-top:8px}
 .face{width:88px;height:88px;border-radius:50%;border:4px solid #141414;object-fit:cover;background:#fdf3e1}
-.week{display:flex;gap:6px;height:150px;align-items:flex-end;text-align:center;font-size:11px}
-.week>div{flex:1}.cols{display:flex;gap:2px;height:100px;align-items:flex-end}.cols>div{flex:1}
+.three{display:flex;gap:6px}.three button{font-size:13px;padding:6px}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px;text-align:center}
+th,td{border:2px solid #141414;padding:5px 3px;overflow-wrap:anywhere}
+th{background:var(--bg,#f7901e)}
 #msg{font-size:14px}
-#heat{display:grid;grid-template-rows:repeat(7,11px);grid-auto-flow:column;grid-auto-columns:11px;gap:2px;width:max-content}
 #chat-open{position:fixed;left:14px;bottom:14px;width:60px;height:60px;padding:0;border-radius:50%;background:#00bdf2;font-size:26px;box-shadow:-4px 4px 0 #141414;z-index:9}
 #chat-open.new{background:#ff5a5a}
 #chat{position:fixed;left:10px;bottom:84px;width:min(360px,calc(100% - 20px));height:min(480px,70vh);display:flex;flex-direction:column;margin:0;z-index:9}
 #chat.hide,#chat-open.hide{display:none}
-#chat-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:8px 0}
+#chat-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:8px 0}
 .bubble{max-width:80%;padding:5px 12px;border:2px solid #141414;border-radius:16px;align-self:flex-end;background:#eee;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
 .bubble.me{align-self:flex-start;background:#bfefff}
 #chat-quick,#chat-form{display:flex;gap:6px}
@@ -55,7 +58,7 @@ summary{cursor:pointer;font-weight:900;font-size:18px}.item{border-top:2px solid
 <div id="who" class="box hide">إنت منو؟<button type="button" data-w="m">محمد</button><button type="button" data-w="a">علي</button></div>
 <div id="app" class="hide">
 <div class="box" style="text-align:center">
-<div class="ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" fill="none" stroke="#eee" stroke-width="18"/><circle id="arc" cx="100" cy="100" r="88" fill="none" stroke="#00bdf2" stroke-width="18" stroke-linecap="round" stroke-dasharray="552.9" stroke-dashoffset="552.9" transform="rotate(-90 100 100)"/></svg>
+<div class="ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" fill="none" stroke="#eee" stroke-width="18"/><circle id="arc" cx="100" cy="100" r="88" fill="none" stroke-width="18" stroke-linecap="round" stroke-dasharray="552.9" stroke-dashoffset="552.9" transform="rotate(-90 100 100)"/></svg>
 <div class="in"><div id="plant">🌱</div><div id="clock">00:00:00</div><div class="small" id="ring-text">جاهز؟</div></div></div>
 <button id="toggle" class="go" type="button">ابدأ القراية</button>
 <button id="rest" class="hide" type="button">استراحة</button>
@@ -75,20 +78,26 @@ summary{cursor:pointer;font-weight:900;font-size:18px}.item{border-top:2px solid
 </div>
 <div class="box"><div>كم ساعة تريد تدرس اليوم؟</div>
 <select id="goal"></select>
-<div class="small" id="goal-text-m"></div><div class="bar"><div id="goal-m" style="background:#00bdf2"></div></div>
-<div class="small" id="goal-text-a"></div><div class="bar"><div id="goal-a" style="background:#7b4dff"></div></div>
+<div class="small" id="goal-text-m"></div><div class="bar"><div id="goal-m"></div></div>
+<div class="small" id="goal-text-a"></div><div class="bar"><div id="goal-a"></div></div>
 <div id="champ" style="margin-top:8px"></div></div>
 <div class="box">عد تنازلي للامتحان<div class="num" id="left">—</div><input id="exam" type="date"></div>
 <div class="box">آخر جلساتك<div id="log"></div></div>
 <div id="report"></div>
-<div class="box">لون الموقع<select id="theme"><option value="#f7901e">برتقالي</option><option value="#4cc3ff">أزرق</option><option value="#5ed88a">أخضر</option><option value="#ff8fc7">وردي</option><option value="#b9a1ff">بنفسجي</option></select></div>
+<div class="box"><b>📅 جدول القراية</b>
+<select id="hist-who"><option value="m">جدول محمد</option><option value="a">جدول علي</option></select>
+<div class="three"><button type="button" data-ago="0">اليوم</button><button type="button" data-ago="1">البارحة</button><button type="button" data-ago="7">قبل أسبوع</button></div>
+<input id="hist-date" type="date">
+<div id="hist-title" style="margin-top:8px"></div>
+<table><thead><tr><th>المادة</th><th>من</th><th>إلى</th><th>المدة</th></tr></thead><tbody id="hist-rows"></tbody></table>
+<div id="hist-sum" style="margin-top:8px"></div></div>
+<div class="box">لون الموقع<select id="theme"><option value="#f7901e">برتقالي</option><option value="#4cc3ff">أزرق</option><option value="#5ed88a">أخضر</option><option value="#ff8fc7">وردي</option><option value="#b9a1ff">بنفسجي</option><option value="#ff6b6b">أحمر</option><option value="#ffd43b">أصفر</option><option value="#2ed9c3">فيروزي</option><option value="#a9e34b">ليموني</option><option value="#d4a373">بني فاتح</option><option value="#adb5bd">رمادي</option><option value="#ffb4a2">مشمشي</option></select></div>
 <div class="box">صورتك<input id="photo" type="file" accept="image/*"></div>
 <h2>أيامي</h2>
 <div class="box"><select id="cal-who"><option value="m">تقويم محمد</option><option value="a">تقويم علي</option></select>
 <div class="row" style="align-items:center"><button class="nav" id="cal-prev" type="button">السابق</button><b id="cal-title"></b><button class="nav" id="cal-next" type="button">التالي</button></div>
 <div class="cal" id="cal"></div><div id="cal-sum" style="text-align:center"></div>
 <div class="small">🟩 قريت نص هدفك أو أكثر · 🟥 ما قريت أو تكاسلت</div></div>
-<div class="box"><b>آخر ٧ أيام</b><div class="week" id="week"></div><div class="small">أزرق: محمد · بنفسجي: علي · الرقم بالساعات</div></div>
 <h2>كل مادة شكد اليوم؟</h2>
 <div class="box" id="subjects"></div>
 </div>
@@ -140,13 +149,15 @@ function since() {
 }
 let removeSession = () => {}, save = () => {}, failTree = () => {};
 let calShift = 0;
+let histDay = null; // فارغ يعني اليوم
 
-// جلسات اليوم ويا الجلسة الشغالة
-function todayList(w) {
-  const items = sessions[w].filter(s => s.at >= day(Date.now()))
+// جلسات يوم معين ويا الجلسة الشغالة
+function dayList(w, date) {
+  const end = new Date(date); end.setDate(end.getDate() + 1);
+  const items = sessions[w].filter(s => s.at >= date && s.at < end.getTime())
     .map(s => ({subject:s.subject, secs:s.secs || 0, from:s.from || s.at - s.secs*1000, to:s.at}));
   const t = timerOf(w);
-  if (t) items.push({subject:t.subject, secs:elapsed(t), from:t.began || Date.now() - elapsed(t)*1000, to:null});
+  if (t && date === day(Date.now())) items.push({subject:t.subject, secs:elapsed(t), from:t.began || Date.now() - elapsed(t)*1000, to:null});
   return items.sort((x,y) => x.from - y.from);
 }
 const total = items => items.reduce((a,x) => a + x.secs, 0);
@@ -160,9 +171,35 @@ function splitBar(m, a) {
   return bar;
 }
 
+const iso = ms => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+function drawHistory() {
+  if (!mine) return;
+  const w = $("hist-who").value, date = histDay ?? day(Date.now());
+  $("hist-date").max = iso(Date.now());
+  if (document.activeElement !== $("hist-date")) $("hist-date").value = iso(date);
+  $("hist-title").textContent = new Date(date).toLocaleDateString("ar-IQ", {weekday:"long", day:"numeric", month:"long", year:"numeric"});
+  const items = dayList(w, date);
+  const time = ms => day(ms) === date ? hm(ms) : `${hm(ms)} (${when(ms)})`;
+  $("hist-rows").replaceChildren(...items.map(x => {
+    const row = el("tr");
+    row.append(el("td", x.subject), el("td", time(x.from)), el("td", x.to ? hm(x.to) : "بعده يقرا"), el("td", clock(x.secs)));
+    return row;
+  }));
+  if (!items.length) {
+    const row = el("tr"), cell = el("td", "ماكو قراية بهذا اليوم");
+    cell.colSpan = 4; row.append(cell); $("hist-rows").append(row);
+  }
+  const subs = [...new Set(items.map(x => x.subject))];
+  $("hist-sum").replaceChildren(
+    el("div", "المجموع: " + clock(total(items))),
+    ...subs.map(sub => el("div", `📘 ${sub}: ${clock(total(items.filter(x => x.subject === sub)))}`, "small"))
+  );
+}
+
 function report() {
   if (!mine) return;
-  const data = {m:todayList("m"), a:todayList("a")};
+  const today = day(Date.now());
+  const data = {m:dayList("m", today), a:dayList("a", today)};
   const m = total(data.m), a = total(data.a);
 
   // تحدي اليوم
@@ -212,6 +249,8 @@ function report() {
     box.append(last);
     return box;
   }));
+
+  drawHistory();
 }
 
 function extras() {
@@ -237,17 +276,6 @@ function extras() {
   }
   $("cal").replaceChildren(...cells);
   $("cal-sum").textContent = `أيام خضرا: ${green} · أيام حمرا: ${red}`;
-  const days = [today];
-  while (days.length < 7) days.push(prevDay(days[days.length-1]));
-  days.reverse();
-  const vals = days.map(d => IDS.map(w => between(w, d, next(d))));
-  const max = Math.max(1, ...vals.flat());
-  $("week").replaceChildren(...days.map((d,i) => {
-    const box = el("div"), cols = el("div", "", "cols");
-    ["#00bdf2","#7b4dff"].forEach((colr,k) => { const b = el("div"); b.style.background = colr; b.style.height = (vals[i][k]/max*100) + "%"; cols.append(b); });
-    box.append(el("div", vals[i].map(v => (v/3600).toFixed(1).replace(".0","")).join("/")), cols, el("div", new Date(d).toLocaleDateString("ar-IQ", {weekday:"narrow"})));
-    return box;
-  }));
 }
 function render() {
   if (!mine) return;
@@ -327,6 +355,19 @@ setInterval(tick, 1000);
 setInterval(report, 5000);
 $("range").value = "today";
 $("range").onchange = render;
+$("hist-who").onchange = drawHistory;
+$("hist-date").onchange = () => {
+  const v = $("hist-date").value;
+  const picked = v ? new Date(v + "T00:00").getTime() : null;
+  histDay = picked !== null && picked < day(Date.now()) ? picked : null;
+  drawHistory();
+};
+document.querySelectorAll("[data-ago]").forEach(b => b.onclick = () => {
+  const ago = Number(b.dataset.ago), d = new Date(day(Date.now()));
+  d.setDate(d.getDate() - ago);
+  histDay = ago ? d.getTime() : null;
+  drawHistory();
+});
 const setTheme = c => { document.body?.style.setProperty("--bg", c); $("theme").value = c; };
 try { const c = localStorage.getItem("theme"); if (c) setTheme(c); } catch {}
 $("theme").onchange = () => { setTheme($("theme").value); try { localStorage.setItem("theme", $("theme").value); } catch {} };
@@ -435,6 +476,7 @@ async function start() {
   };
 
   function listen() {
+    $("hist-who").value = mine;
     stops.push(D.onSnapshot(D.doc(db,"config","exam"), snap => {
       const v = snap.data()?.date; $("exam").value = v || "";
       const n = v ? Math.round((new Date(v + "T00:00") - day(Date.now())) / 86400000) : null;
@@ -461,7 +503,7 @@ async function start() {
     }, chatFail));
   }
   U.onAuthStateChanged(auth, u => {
-    user = u; stops.forEach(f => f()); stops = []; listening = false; seen = null;
+    user = u; stops.forEach(f => f()); stops = []; listening = false; seen = null; histDay = null;
     players = {}; sessions = {m:[], a:[]}; list = []; messages = []; mine = null;
     IDS.forEach(w => $("img-"+w).src = "data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==");
     show("login", !u); show("out", !!u); show("app", false); show("who", false);
