@@ -53,6 +53,7 @@ th{background:var(--bg,#f7901e)}
 #stickers.hide{display:none}
 #stickers button{margin:0;padding:2px;border:0;background:none;aspect-ratio:1;font-size:30px}
 #stickers img{display:block;width:100%;height:100%}
+#tg-open{display:block;margin-top:8px;padding:9px;border:3px solid #141414;border-radius:30px;text-align:center;color:#141414;font-weight:900}#tg-open.hide{display:none}
 .big{text-align:center;font-size:22px;font-weight:900;margin-top:6px}
 .line{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:2px solid #141414;padding:8px 0;margin-top:8px}
 .line button{width:auto;margin:0;padding:2px 12px}
@@ -62,7 +63,7 @@ th{background:var(--bg,#f7901e)}
 </head>
 <body>
 <main>
-<div class="box"><h1>محمد وعلي</h1><div class="small">نسخة ٦</div><div id="msg">ديحمّل…</div></div>
+<div class="box"><h1>محمد وعلي</h1><div class="small">نسخة ٧</div><div id="msg">ديحمّل…</div></div>
 <form id="login" class="box hide">
 <input id="email" type="email" placeholder="الإيميل" autocomplete="username" required>
 <input id="pass" type="password" placeholder="كلمة السر" autocomplete="current-password" required>
@@ -90,7 +91,12 @@ th{background:var(--bg,#f7901e)}
 <button type="button" id="focus-open">🌑 شاشة تركيز سودة</button>
 <button type="button" id="pomo">🍅 بومودورو ٢٥/٥</button><div id="pomo-out" class="big"></div>
 <button type="button" id="breathe">🫁 تنفس دقيقة</button><div id="breathe-out" class="big"></div>
-<button type="button" id="poke">📣 نكّز صاحبك</button>
+<button type="button" id="poke" class="go">📣 نكّز صاحبك</button><div id="poke-out" class="small"></div>
+<details class="item"><summary>🔔 ربط إشعارات الموبايل (تيليگرام)</summary>
+<div id="tg-status" class="small"></div>
+<input id="tg-token" type="password" placeholder="توكن البوت (مرة وحدة، واحد منكم)" autocomplete="off"><button type="button" id="tg-save">احفظ البوت</button>
+<a id="tg-open" class="hide" target="_blank" rel="noopener">١. افتح البوت واضغط Start</a>
+<button type="button" id="tg-link" class="hide">٢. تأكيد الربط</button></details>
 <input id="bet" placeholder="رهان الأسبوع: الخسران شيسوي؟" maxlength="200"><button type="button" id="bet-save">ثبّت الرهان</button><div id="bet-out"></div>
 <input id="park" placeholder="فكرة تشتتك؟ اكتبها وكمّل قراية" maxlength="200"><button type="button" id="park-add">خزّنها لبعدين</button><div id="park-list"></div>
 </details>
@@ -511,13 +517,6 @@ $("pomo").onclick = () => {
   if (!pomoStart) $("pomo-out").textContent = "";
 };
 $("breathe").onclick = () => { breatheStart = Date.now(); toolsTick(); };
-$("poke").onclick = () => {
-  $("chat-text").value = "📣 قوم اقرا! لا تتكاسل";
-  $("chat-form").requestSubmit();
-  $("poke").textContent = "وصلته ✅";
-  setTimeout(() => $("poke").textContent = "📣 نكّز صاحبك", 3000);
-};
-
 async function start() {
   const base = "https://www.gstatic.com/firebasejs/10.12.2/";
   const [A, U, D] = await Promise.all(["app","auth","firestore"].map(n => import(base + "firebase-" + n + ".js")));
@@ -616,7 +615,50 @@ async function start() {
     $("chat-open").classList.remove("new");
     drawChat();
   };
+  // إشعارات تيليگرام (التوكن محفوظ بقاعدة البيانات، مو بالكود)
+  let tg = {};
+  const api = async (method, params = {}) => {
+    const r = await (await fetch(`https://api.telegram.org/bot${tg.token}/${method}?${new URLSearchParams(params)}`)).json();
+    if (!r.ok) throw new Error(r.description);
+    return r.result;
+  };
+  const tgStatus = () => {
+    if (!mine) return;
+    $("tg-status").textContent = !tg.token ? "البوت بعده ما مضاف" : IDS.map(w => `${NAME[w]}: ${tg[w] ? "مربوط ✅" : "مو مربوط"}`).join(" · ");
+    show("tg-open", !!tg.name); show("tg-link", !!tg.token);
+    if (tg.name) $("tg-open").href = `https://t.me/${tg.name}?start=${mine}`;
+  };
+  $("tg-save").onclick = async () => {
+    const token = $("tg-token").value.trim(); if (!token) return;
+    const old = tg.token; tg.token = token;
+    try {
+      const bot = await api("getMe");
+      await D.setDoc(D.doc(db,"config","telegram"), {token, name:bot.username});
+      $("tg-token").value = "";
+    } catch { tg.token = old; alert("التوكن ما اشتغل، تأكد منه"); }
+  };
+  $("tg-link").onclick = async () => {
+    try {
+      const updates = await api("getUpdates");
+      const found = updates.reverse().find(u => u.message?.text === "/start " + mine);
+      if (!found) return alert("ما لگيت رسالتك. افتح البوت من الزر رقم ١ واضغط Start وبعدين ارجع");
+      await D.setDoc(D.doc(db,"config","telegram"), {[mine]: found.message.chat.id}, {merge:true});
+      await api("sendMessage", {chat_id: found.message.chat.id, text:"تم الربط ✅ هنا راح توصلك النكزات"});
+    } catch (e) { alert("ما صار الربط: " + e.message); }
+  };
+  let lastPoke = 0;
+  $("poke").onclick = async () => {
+    const other = mine === "m" ? "a" : "m", out = t => $("poke-out").textContent = t;
+    if (Date.now() - lastPoke < 60000) return out("انتظر دقيقة قبل نكزة ثانية 😅");
+    lastPoke = Date.now();
+    const text = `📣 ${NAME[mine]} ينكزك: قوم اقرا! لا تتكاسل`;
+    send(text);
+    if (!tg.token || !tg[other]) return out(`انكتبت بالدردشة بس. ${NAME[other]} بعده ما رابط التيليگرام`);
+    try { await api("sendMessage", {chat_id: tg[other], text: text + "\n" + location.href}); out("وصله إشعار ✅"); }
+    catch (e) { lastPoke = 0; out("ما وصل الإشعار: " + e.message); }
+  };
   function listen() {
+    stops.push(D.onSnapshot(D.doc(db,"config","telegram"), snap => { tg = snap.data() || {}; tgStatus(); }, fail));
     $("hist-who").value = mine;
     stops.push(D.onSnapshot(D.doc(db,"config","exam"), snap => {
       const v = snap.data()?.date; $("exam").value = v || "";
