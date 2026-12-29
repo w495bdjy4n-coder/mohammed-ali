@@ -206,6 +206,10 @@ function counted(items) {
   items.forEach(x => { const k = x.day + "|" + x.subject; sums[k] = (sums[k] || 0) + x.secs; });
   return items.filter(x => sums[x.day + "|" + x.subject] >= MIN_SUBJECT);
 }
+const visible = w => {
+  const keys = new Set(counted(pieces(w)).map(x => x.day + "|" + x.subject));
+  return sessions[w].filter(x => split(x.subject, x.secs || 0, partsOf(x), false).some(p => keys.has(p.day + "|" + p.subject)));
+};
 const between = (w, from, to) => counted(pieces(w)).filter(x => x.day >= from && x.day < to).reduce((a,x) => a + x.secs, 0);
 function since() {
   const r = $("range").value;
@@ -238,12 +242,11 @@ function drawHistory() {
   $("hist-date").max = iso(Date.now());
   if (document.activeElement !== $("hist-date")) $("hist-date").value = iso(date);
   $("hist-title").textContent = new Date(date).toLocaleDateString("ar-IQ", {weekday:"long", day:"numeric", month:"long", year:"numeric"});
-  const items = dayList(w, date);
+  const items = counted(dayList(w, date));
   const time = ms => hm(ms);
-  const ok = counted(items);
   $("hist-rows").replaceChildren(...items.map(x => {
     const row = el("tr");
-    row.append(el("td", x.subject), el("td", time(x.from)), el("td", x.to ? time(x.to) : "بعده يقرا"), el("td", clock(x.secs) + (ok.includes(x) ? "" : " (ما محسوبة)")));
+    row.append(el("td", x.subject), el("td", time(x.from)), el("td", x.to ? time(x.to) : "بعده يقرا"), el("td", clock(x.secs)));
     return row;
   }));
   if (!items.length) {
@@ -252,8 +255,8 @@ function drawHistory() {
   }
   const subs = [...new Set(items.map(x => x.subject))];
   $("hist-sum").replaceChildren(
-    el("div", "المجموع المحسوب: " + clock(total(ok))),
-    ...subs.map(sub => el("div", `📘 ${sub}: ${clock(total(items.filter(x => x.subject === sub)))}` + (ok.some(x => x.subject === sub) ? " ✅" : " · أقل من ربع ساعة"), "small"))
+    el("div", "المجموع: " + clock(total(items))),
+    ...subs.map(sub => el("div", `📘 ${sub}: ${clock(total(items.filter(x => x.subject === sub)))}`, "small"))
   );
 }
 function report() {
@@ -286,12 +289,12 @@ function report() {
   $("report").replaceChildren(...IDS.map(w => {
     const box = el("div", "", "box");
     box.style.borderTop = "12px solid " + COLOR[w];
-    box.append(el("b", "📋 تقرير " + NAME[w] + " اليوم"), el("div", "المجموع المحسوب: " + clock(total(ok[w]))));
-    if (!data[w].length) box.append(el("div", "ما قرا شي اليوم بعد", "small"));
-    data[w].forEach(x => {
+    box.append(el("b", "📋 تقرير " + NAME[w] + " اليوم"), el("div", "المجموع: " + clock(total(ok[w]))));
+    if (!ok[w].length) box.append(el("div", "ما قرا شي اليوم بعد", "small"));
+    ok[w].forEach(x => {
       const item = el("div", "", "item");
       item.append(
-        el("div", `📘 ${x.subject} · ${clock(x.secs)}` + (ok[w].includes(x) ? "" : " · ما محسوبة (أقل من ربع ساعة)")),
+        el("div", `📘 ${x.subject} · ${clock(x.secs)}`),
         el("div", `من ${hm(x.from)} · ${x.to ? "إلى " + hm(x.to) : "بعده ما خلص"}`, "small")
       );
       box.append(item);
@@ -300,7 +303,7 @@ function report() {
     last.id = "last-list-" + w;
     last.open = $(last.id)?.open ?? false;
     last.append(el("summary", "آخر جلسات " + NAME[w]));
-    [...sessions[w]].sort((x,y) => y.at - x.at).slice(0,5).forEach(x => {
+    visible(w).sort((x,y) => y.at - x.at).slice(0,5).forEach(x => {
       const row = el("div", "", "item");
       row.append(el("div", `${x.subject} · ${clock(x.secs)}`), el("div", timeRange(x), "small"));
       last.append(row);
@@ -343,7 +346,7 @@ function render() {
   if (chosen) $("subject").value = chosen;
   extras();
   report();
-  $("log").replaceChildren(...[...sessions[mine]].sort((x,y) => y.at - x.at).slice(0,5).map(x => {
+  $("log").replaceChildren(...visible(mine).sort((x,y) => y.at - x.at).slice(0,5).map(x => {
     const row = el("div", "", "row");
     const del = el("button", "مسح"); del.style.width = "auto"; del.style.padding = "0 12px";
     del.onclick = () => removeSession(x.id);
@@ -363,9 +366,7 @@ function tick() {
   const rt = running();
   $("clock").textContent = clock(elapsed(rt));
   $("arc").style.strokeDashoffset = 552.9 * (1 - (rt ? Math.min(1, elapsed(rt)/3600) : 0));
-  const have = rt ? dayList(mine, day(Date.now())).filter(x => x.subject === rt.subject).reduce((a,x) => a + x.secs, 0) : 0;
-  const need = rt && have < MIN_SUBJECT ? ` · تنحسب بعد ${clock(MIN_SUBJECT - have).slice(3)}` : "";
-  $("ring-text").textContent = !rt ? "جاهز؟" : (rt.start ? rt.subject : "استراحة") + need;
+  $("ring-text").textContent = !rt ? "جاهز؟" : rt.start ? rt.subject : "استراحة";
   IDS.forEach(w => { const m = players[w]?.mood; $("mood-"+w).value = m && m.day === day(Date.now()) ? m.v : ""; $("mood-"+w).disabled = w !== mine; });
   const today = day(Date.now()), from = since();
   const w0 = new Date(today); w0.setDate(w0.getDate() - w0.getDay());
@@ -383,7 +384,7 @@ function tick() {
     while (days.has(d)) { streak++; d = prevDay(d); }
     $("stat-"+w).textContent = `مستوى ${Math.floor(points/60)+1} · ${points} نقطة · 🔥 ${streak} يوم`;
     $("now-"+w).textContent = !t ? `⚪ ${NAME[w]} ما دا يقرا` : t.start ? `🟢 ${NAME[w]} دا يقرا ${t.subject} · ${clock(elapsed(t))}` : `☕ ${NAME[w]} باستراحة من ${t.subject} · ${clock(elapsed(t))}`;
-    const lx = sessions[w].reduce((b,x) => !b || x.at > b.at ? x : b, null);
+    const lx = visible(w).reduce((b,x) => !b || x.at > b.at ? x : b, null);
     $("last-"+w).textContent = lx ? `آخر جلسة: ${lx.subject} · ${clock(lx.secs)} · ${timeRange(lx)}` : "ماكو جلسات بعد";
     const got = between(w, today, Infinity);
     const goal = players[w]?.goal || 4;
