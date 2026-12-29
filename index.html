@@ -152,7 +152,61 @@ const prevDay = ms => { const d = new Date(ms); d.setDate(d.getDate() - 1); retu
 const hm = ms => new Date(ms).toLocaleTimeString("ar-IQ", {hour:"numeric", minute:"2-digit"});
 const when = ms => { const d = day(ms), t = day(Date.now()); return d === t ? "اليوم" : d === prevDay(t) ? "أمس" : new Date(ms).toLocaleDateString("ar-IQ", {day:"numeric", month:"numeric"}); };
 const timeRange = x => `${when(x.at)} من ${hm(x.from || x.at - x.secs*1000)} إلى ${hm(x.at)}`;
-const between = (w, from, to) => sessions[w].filter(s => s.at >= from && s.at < to).reduce((a,s) => a + (s.secs || 0), 0);
+const MIN_SUBJECT = 15 * 60; // المادة ما تنحسب إلا إذا مجموعها باليوم ربع ساعة
+const nextDay = ms => { const d = new Date(ms); d.setDate(d.getDate() + 1); return d.getTime(); };
+// فترات القراية الفعلية لجلسة محفوظة
+const partsOf = x => {
+  if (x.parts?.length) return x.parts;
+  const from = x.from || x.at - x.secs*1000;
+  return [{s:from, e:(x.secs || 0) >= MAX ? from + MAX*1000 : x.at}];
+};
+// فترات الجلسة الشغالة
+const liveParts = t => {
+  const now = Date.now();
+  const old = t.parts ? [...t.parts] : t.acc ? [{s:t.began || now - t.acc, e:(t.began || now - t.acc) + t.acc}] : [];
+  if (t.start) old.push({s:t.start, e:now});
+  return old;
+};
+// ما نحسب أكثر من الحد الأقصى للجلسة
+const capParts = parts => {
+  let left = MAX*1000;
+  return parts.map(q => { const len = Math.min(left, Math.max(0, q.e - q.s)); left -= len; return {s:q.s, e:q.s + len}; }).filter(q => q.e > q.s);
+};
+// تقسيم الجلسة على الأيام (كل يوم ياخذ وقته)
+function split(subject, secs, parts, open) {
+  const byDay = new Map();
+  let all = 0;
+  parts.forEach(q => {
+    for (let a = q.s; a < q.e;) {
+      const d = day(a), b = Math.min(q.e, nextDay(d));
+      const r = byDay.get(d) || {day:d, len:0, from:a, to:b};
+      r.len += b - a; r.to = b; byDay.set(d, r); all += b - a; a = b;
+    }
+  });
+  if (!all) return [];
+  // التقريب على المجموع التراكمي حتى ما تضيع ولا ثانية
+  let seen = 0, given = 0;
+  const rows = [...byDay.values()].sort((x,y) => x.day - y.day);
+  return rows.map((r,i) => {
+    seen += r.len;
+    const upto = Math.round(secs * seen / all), part = upto - given;
+    given = upto;
+    return {subject, day:r.day, secs:part, from:r.from, to:open && i === rows.length-1 ? null : r.to};
+  });
+}
+function pieces(w) {
+  const out = sessions[w].flatMap(x => split(x.subject, x.secs || 0, partsOf(x), false));
+  const t = timerOf(w);
+  if (t) out.push(...split(t.subject, elapsed(t), capParts(liveParts(t)), true));
+  return out;
+}
+// يشيل المواد اللي ما وصلت ربع ساعة بذاك اليوم
+function counted(items) {
+  const sums = {};
+  items.forEach(x => { const k = x.day + "|" + x.subject; sums[k] = (sums[k] || 0) + x.secs; });
+  return items.filter(x => sums[x.day + "|" + x.subject] >= MIN_SUBJECT);
+}
+const between = (w, from, to) => counted(pieces(w)).filter(x => x.day >= from && x.day < to).reduce((a,x) => a + x.secs, 0);
 function since() {
   const r = $("range").value;
   if (r === "all") return 0;
@@ -165,12 +219,7 @@ let calShift = 0;
 let histDay = null; // فارغ يعني اليوم
 // جلسات يوم معين ويا الجلسة الشغالة
 function dayList(w, date) {
-  const end = new Date(date); end.setDate(end.getDate() + 1);
-  const items = sessions[w].filter(s => s.at >= date && s.at < end.getTime())
-    .map(s => ({subject:s.subject, secs:s.secs || 0, from:s.from || s.at - s.secs*1000, to:s.at}));
-  const t = timerOf(w);
-  if (t && date === day(Date.now())) items.push({subject:t.subject, secs:elapsed(t), from:t.began || Date.now() - elapsed(t)*1000, to:null});
-  return items.sort((x,y) => x.from - y.from);
+  return pieces(w).filter(x => x.day === date).sort((x,y) => x.from - y.from);
 }
 const total = items => items.reduce((a,x) => a + x.secs, 0);
 function splitBar(m, a, colorM = COLOR.m, colorA = STRIPES) {
@@ -190,10 +239,11 @@ function drawHistory() {
   if (document.activeElement !== $("hist-date")) $("hist-date").value = iso(date);
   $("hist-title").textContent = new Date(date).toLocaleDateString("ar-IQ", {weekday:"long", day:"numeric", month:"long", year:"numeric"});
   const items = dayList(w, date);
-  const time = ms => day(ms) === date ? hm(ms) : `${hm(ms)} (${when(ms)})`;
+  const time = ms => hm(ms);
+  const ok = counted(items);
   $("hist-rows").replaceChildren(...items.map(x => {
     const row = el("tr");
-    row.append(el("td", x.subject), el("td", time(x.from)), el("td", x.to ? hm(x.to) : "بعده يقرا"), el("td", clock(x.secs)));
+    row.append(el("td", x.subject), el("td", time(x.from)), el("td", x.to ? time(x.to) : "بعده يقرا"), el("td", clock(x.secs) + (ok.includes(x) ? "" : " (ما محسوبة)")));
     return row;
   }));
   if (!items.length) {
@@ -202,15 +252,16 @@ function drawHistory() {
   }
   const subs = [...new Set(items.map(x => x.subject))];
   $("hist-sum").replaceChildren(
-    el("div", "المجموع: " + clock(total(items))),
-    ...subs.map(sub => el("div", `📘 ${sub}: ${clock(total(items.filter(x => x.subject === sub)))}`, "small"))
+    el("div", "المجموع المحسوب: " + clock(total(ok))),
+    ...subs.map(sub => el("div", `📘 ${sub}: ${clock(total(items.filter(x => x.subject === sub)))}` + (ok.some(x => x.subject === sub) ? " ✅" : " · أقل من ربع ساعة"), "small"))
   );
 }
 function report() {
   if (!mine) return;
   const today = day(Date.now());
   const data = {m:dayList("m", today), a:dayList("a", today)};
-  const m = total(data.m), a = total(data.a);
+  const ok = {m:counted(data.m), a:counted(data.a)};
+  const m = total(ok.m), a = total(ok.a);
   // تحدي اليوم
   const colorOf = w => w === mine ? DUEL.me : DUEL.other;
   const mark = w => w === mine ? "🟦" : "🟥";
@@ -221,9 +272,9 @@ function report() {
     el("div", m === a ? "🤝 متعادلين" : `👑 ${NAME[m > a ? "m" : "a"]} متقدم بـ ${clock(Math.abs(m-a))}`)
   );
   // كل مادة شكد اليوم
-  const subs = [...new Set([...data.m, ...data.a].map(x => x.subject))];
+  const subs = [...new Set([...ok.m, ...ok.a].map(x => x.subject))];
   $("subjects").replaceChildren(...subs.map(sub => {
-    const sm = total(data.m.filter(x => x.subject === sub)), sa = total(data.a.filter(x => x.subject === sub));
+    const sm = total(ok.m.filter(x => x.subject === sub)), sa = total(ok.a.filter(x => x.subject === sub));
     const box = el("div"), row = el("div", "", "row");
     box.style.padding = "6px 0";
     row.append(el("span", "محمد: " + clock(sm)), el("span", "علي: " + clock(sa)));
@@ -235,13 +286,13 @@ function report() {
   $("report").replaceChildren(...IDS.map(w => {
     const box = el("div", "", "box");
     box.style.borderTop = "12px solid " + COLOR[w];
-    box.append(el("b", "📋 تقرير " + NAME[w] + " اليوم"), el("div", "المجموع: " + clock(total(data[w]))));
+    box.append(el("b", "📋 تقرير " + NAME[w] + " اليوم"), el("div", "المجموع المحسوب: " + clock(total(ok[w]))));
     if (!data[w].length) box.append(el("div", "ما قرا شي اليوم بعد", "small"));
     data[w].forEach(x => {
       const item = el("div", "", "item");
       item.append(
-        el("div", `📘 ${x.subject} · ${clock(x.secs)}`),
-        el("div", `بدأ ${when(x.from)} ${hm(x.from)} · ${x.to ? "انتهى " + hm(x.to) : "بعده ما خلص"}`, "small")
+        el("div", `📘 ${x.subject} · ${clock(x.secs)}` + (ok[w].includes(x) ? "" : " · ما محسوبة (أقل من ربع ساعة)")),
+        el("div", `من ${hm(x.from)} · ${x.to ? "إلى " + hm(x.to) : "بعده ما خلص"}`, "small")
       );
       box.append(item);
     });
@@ -262,7 +313,8 @@ function report() {
 function extras() {
   const who = $("cal-who").value, goal = (players[who]?.goal || 4) * 3600;
   const today = day(Date.now()), first = new Date(today); first.setDate(1); first.setMonth(first.getMonth() + calShift);
-  const begin = sessions[who].length ? day(Math.min(...sessions[who].map(x => x.at))) : today;
+  const mineDays = pieces(who).map(x => x.day);
+  const begin = mineDays.length ? Math.min(...mineDays) : today;
   const next = d => { const n = new Date(d); n.setDate(n.getDate()+1); return n.getTime(); };
   $("cal-title").textContent = first.toLocaleDateString("ar-IQ", {month:"long", year:"numeric"});
   $("cal-next").disabled = calShift >= 0;
@@ -270,7 +322,7 @@ function extras() {
   for (let k = 0; k < first.getDay(); k++) cells.push(el("div"));
   let green = 0, red = 0;
   for (const d = new Date(first); d.getMonth() === first.getMonth(); d.setDate(d.getDate()+1)) {
-    const t = d.getTime(), got = between(who, t, next(t)) + (t === today ? elapsed(timerOf(who)) : 0);
+    const t = d.getTime(), got = between(who, t, next(t));
     const c = el("div", String(d.getDate()));
     let col = "#eee";
     if (t >= begin && t <= today) {
@@ -311,27 +363,29 @@ function tick() {
   const rt = running();
   $("clock").textContent = clock(elapsed(rt));
   $("arc").style.strokeDashoffset = 552.9 * (1 - (rt ? Math.min(1, elapsed(rt)/3600) : 0));
-  $("ring-text").textContent = !rt ? "جاهز؟" : rt.start ? rt.subject : "استراحة";
+  const have = rt ? dayList(mine, day(Date.now())).filter(x => x.subject === rt.subject).reduce((a,x) => a + x.secs, 0) : 0;
+  const need = rt && have < MIN_SUBJECT ? ` · تنحسب بعد ${clock(MIN_SUBJECT - have).slice(3)}` : "";
+  $("ring-text").textContent = !rt ? "جاهز؟" : (rt.start ? rt.subject : "استراحة") + need;
   IDS.forEach(w => { const m = players[w]?.mood; $("mood-"+w).value = m && m.day === day(Date.now()) ? m.v : ""; $("mood-"+w).disabled = w !== mine; });
   const today = day(Date.now()), from = since();
   const w0 = new Date(today); w0.setDate(w0.getDate() - w0.getDay());
   const l0 = new Date(w0); l0.setDate(l0.getDate() - 7);
   const totals = {};
-  IDS.forEach(w => totals[w] = between(w, from, Infinity) + elapsed(timerOf(w)));
+  IDS.forEach(w => totals[w] = between(w, from, Infinity));
   IDS.forEach(w => {
     const other = w === "m" ? "a" : "m", t = timerOf(w);
     $("t-"+w).textContent = clock(totals[w]);
     $("crown-"+w).textContent = totals[w] > totals[other] ? "👑 المتصدر" : "\u00a0";
     $("live-"+w).textContent = t ? (t.start ? "📖 دا يقرا" : "☕ استراحة") : "\u00a0";
     const points = Math.floor(between(w, 0, Infinity) / 360);
-    const days = new Set(sessions[w].map(s => day(s.at)));
+    const days = new Set(counted(pieces(w)).map(x => x.day));
     let d = days.has(today) ? today : prevDay(today), streak = 0;
     while (days.has(d)) { streak++; d = prevDay(d); }
     $("stat-"+w).textContent = `مستوى ${Math.floor(points/60)+1} · ${points} نقطة · 🔥 ${streak} يوم`;
     $("now-"+w).textContent = !t ? `⚪ ${NAME[w]} ما دا يقرا` : t.start ? `🟢 ${NAME[w]} دا يقرا ${t.subject} · ${clock(elapsed(t))}` : `☕ ${NAME[w]} باستراحة من ${t.subject} · ${clock(elapsed(t))}`;
     const lx = sessions[w].reduce((b,x) => !b || x.at > b.at ? x : b, null);
     $("last-"+w).textContent = lx ? `آخر جلسة: ${lx.subject} · ${clock(lx.secs)} · ${timeRange(lx)}` : "ماكو جلسات بعد";
-    const got = between(w, today, Infinity) + elapsed(t);
+    const got = between(w, today, Infinity);
     const goal = players[w]?.goal || 4;
     $("goal-text-"+w).textContent = `${NAME[w]}: ${clock(got)} من ${goal} ساعة` + (got >= goal*3600 ? " ✅" : "");
     $("goal-"+w).style.width = Math.min(100, got / (goal*3600) * 100) + "%";
@@ -411,7 +465,7 @@ async function start() {
     const batch = D.writeBatch(db);
     batch.set(D.doc(db,"players",mine,"sessions",String(now)), {
       at: now, subject: t.subject,
-      secs: elapsed(t), ...(t.began ? {from:t.began} : {})
+      secs: elapsed(t), parts: capParts(liveParts(t)), ...(t.began ? {from:t.began} : {})
     });
     batch.update(ref, {timer:null});
     batch.commit().catch(fail);
@@ -419,7 +473,7 @@ async function start() {
   $("rest").onclick = () => {
     const t = running(); if (!t) return;
     const now = Date.now(), acc = (t.acc || 0) + (t.start ? now - t.start : 0);
-    D.updateDoc(D.doc(db,"players",mine), {timer:{...t, start:t.start ? null : now, acc}}).catch(fail);
+    D.updateDoc(D.doc(db,"players",mine), {timer:{...t, start:t.start ? null : now, acc, parts:t.start ? liveParts(t) : liveParts({...t, start:null})}}).catch(fail);
   };
   $("goal").onchange = () => D.updateDoc(D.doc(db,"players",mine), {goal:Number($("goal").value)}).catch(fail);
   $("photo").onchange = async () => {
