@@ -63,7 +63,7 @@ th{background:var(--bg,#f7901e)}
 </head>
 <body>
 <main>
-<div class="box"><h1>محمد وعلي</h1><div class="small">نسخة ٧</div><div id="msg">ديحمّل…</div></div>
+<div class="box"><h1>محمد وعلي</h1><div class="small">نسخة ٨</div><div id="msg">ديحمّل…</div></div>
 <form id="login" class="box hide">
 <input id="email" type="email" placeholder="الإيميل" autocomplete="username" required>
 <input id="pass" type="password" placeholder="كلمة السر" autocomplete="current-password" required>
@@ -629,13 +629,18 @@ async function start() {
     if (tg.name) $("tg-open").href = `https://t.me/${tg.name}?start=${mine}`;
   };
   $("tg-save").onclick = async () => {
-    const token = $("tg-token").value.trim(); if (!token) return;
+    const out = t => $("tg-status").textContent = t;
+    const token = $("tg-token").value.match(/\d{5,}:[A-Za-z0-9_-]{30,}/)?.[0];
+    if (!token) return out("❌ هذا مو توكن كامل. شكله أرقام ثم نقطتين : ثم حروف طويلة");
+    out("دا أفحص التوكن…");
     const old = tg.token; tg.token = token;
-    try {
-      const bot = await api("getMe");
-      await D.setDoc(D.doc(db,"config","telegram"), {token, name:bot.username});
-      $("tg-token").value = "";
-    } catch { tg.token = old; alert("التوكن ما اشتغل، تأكد منه"); }
+    let bot;
+    try { bot = await api("getMe"); }
+    catch (e) { tg.token = old; return out("❌ تيليگرام ما قبل التوكن: " + e.message); }
+    try { await D.setDoc(D.doc(db,"config","telegram"), {token, name:bot.username}); }
+    catch (e) { tg.token = old; return out("❌ التوكن صحيح بس ما انحفظ بقاعدة البيانات: " + (e.code || e.message)); }
+    $("tg-token").value = "";
+    alert("انحفظ البوت ✅ هسه اضغط: افتح البوت");
   };
   $("tg-link").onclick = async () => {
     try {
