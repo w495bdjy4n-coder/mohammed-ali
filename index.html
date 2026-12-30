@@ -12,6 +12,8 @@ main{max-width:460px;margin:auto}
 .box{background:#fff;border:3px solid #141414;box-shadow:-5px 5px 0 #141414;padding:12px;margin:0 0 14px 5px}
 h1{font-size:24px;font-weight:900}h2{font-size:26px;font-weight:900;margin:16px 0 8px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center;margin-top:12px}
+.xpbar{height:10px;border:2px solid #141414;border-radius:10px;overflow:hidden;margin:4px 0}.xpbar div{height:100%;background:var(--bg,#f7901e)}
+.wa{display:block;margin-top:8px;padding:9px;border:3px solid #141414;border-radius:30px;text-align:center;background:#3ccf6e;color:#141414;font-weight:900;text-decoration:none}
 .num{font-size:34px;font-weight:900;line-height:1.4}
 button,select,input{font:inherit;border:3px solid #141414;border-radius:30px;padding:9px 14px;width:100%;margin-top:8px;background:#fff;color:#141414}
 input[type=date]{display:block;max-width:100%;min-width:0;min-height:50px;-webkit-appearance:none;appearance:none;text-align:center}
@@ -63,7 +65,7 @@ th{background:var(--bg,#f7901e)}
 </head>
 <body>
 <main>
-<div class="box"><h1>محمد وعلي</h1><div class="small">نسخة ٩</div><div id="msg">ديحمّل…</div></div>
+<div class="box"><h1>محمد وعلي</h1><div class="small">نسخة ١٠</div><div id="msg">ديحمّل…</div></div>
 <form id="login" class="box hide">
 <input id="email" type="email" placeholder="الإيميل" autocomplete="username" required>
 <input id="pass" type="password" placeholder="كلمة السر" autocomplete="current-password" required>
@@ -104,6 +106,13 @@ th{background:var(--bg,#f7901e)}
 <input id="bet" placeholder="رهان الأسبوع: الخسران شيسوي؟" maxlength="200"><button type="button" id="bet-save">ثبّت الرهان</button><div id="bet-out"></div>
 <input id="park" placeholder="فكرة تشتتك؟ اكتبها وكمّل قراية" maxlength="200"><button type="button" id="park-add">خزّنها لبعدين</button><div id="park-list"></div>
 </details>
+<details class="box"><summary>⭐ شلون أحصل XP؟</summary>
+<div class="item">📖 كل دقيقة قراية = ١ XP</div>
+<div class="item">🔥 قريت البارحة واليوم = ٢٥ XP زيادة</div>
+<div class="item">💪 وصلت ساعتين بيوم = ٥٠ XP زيادة</div>
+<div class="item">⬆️ المستوى ٢ يحتاج ٢٠٠ XP، وكل مستوى بعده يزيد ١٠٠ على اللي قبله</div>
+<div class="item">🏷️ الألقاب: ١ مبتدئ · ٣ مجتهد · ٦ قوي · ١٠ محترف · ١٥ أسطورة</div>
+<div class="small item">مثل باقي الموقع، المادة ما تنحسب إلا إذا وصلت ربع ساعة باليوم.</div></details>
 <div class="box" id="duel"></div>
 <div class="box"><div>كم ساعة تريد تدرس اليوم؟</div>
 <select id="goal"></select>
@@ -363,6 +372,28 @@ function extras() {
   $("cal").replaceChildren(...cells);
   $("cal-sum").textContent = `أيام خضرا: ${green} · أيام حمرا: ${red}`;
 }
+// المستويات: XP ينحسب من كل الجلسات المحفوظة
+const TITLES = [[15,"👑 أسطورة"],[10,"🏅 محترف"],[6,"💪 قوي"],[3,"📘 مجتهد"],[1,"🌱 مبتدئ"]];
+function xpOf(w) {
+  const byDay = new Map();
+  counted(pieces(w)).forEach(x => byDay.set(x.day, (byDay.get(x.day) || 0) + x.secs));
+  let xp = 0;
+  byDay.forEach((secs, d) => { xp += Math.floor(secs/60) + (byDay.has(prevDay(d)) ? 25 : 0) + (secs >= 7200 ? 50 : 0); });
+  return xp;
+}
+function showLevel(w, streak) {
+  let left = xpOf(w), level = 1, need = 200;
+  const xp = left;
+  while (left >= need) { left -= need; level++; need += 100; }
+  const bar = el("div", "", "xpbar"), fill = el("div");
+  fill.style.width = left/need*100 + "%"; bar.append(fill);
+  $("stat-"+w).replaceChildren(
+    el("div", `${TITLES.find(t => level >= t[0])[1]} · مستوى ${level}`),
+    bar,
+    el("div", `${xp} XP · باقي ${need - left} للمستوى ${level+1}`),
+    el("div", `🔥 ${streak} يوم`)
+  );
+}
 // المدرّب: يحلل جلساتي أنا بس (آخر ١٤ يوم) ويكول وين الضعف
 const BANDS = [["الصبح",5,12],["الظهر والعصر",12,17],["المغرب",17,21],["الليل",21,29]];
 const span = s => s < 3600 ? `${Math.floor(s/60)} دقيقة` : `${Math.floor(s/3600)} ساعة` + (s%3600 >= 60 ? ` و${Math.floor(s%3600/60)} دقيقة` : "");
@@ -491,11 +522,10 @@ function tick() {
     $("t-"+w).textContent = clock(totals[w]);
     $("crown-"+w).textContent = totals[w] > totals[other] ? "👑 المتصدر" : "\u00a0";
     $("live-"+w).textContent = t ? (t.start ? "📖 دا يقرا" : "☕ استراحة") : "\u00a0";
-    const points = Math.floor(between(w, 0, Infinity) / 360);
     const days = new Set(counted(pieces(w)).map(x => x.day));
     let d = days.has(today) ? today : prevDay(today), streak = 0;
     while (days.has(d)) { streak++; d = prevDay(d); }
-    $("stat-"+w).textContent = `مستوى ${Math.floor(points/60)+1} · ${points} نقطة · 🔥 ${streak} يوم`;
+    showLevel(w, streak);
     $("now-"+w).textContent = !t ? `⚪ ${NAME[w]} ما دا يقرا` : t.start ? `🟢 ${NAME[w]} دا يقرا ${t.subject} · ${clock(elapsed(t))}` : `☕ ${NAME[w]} باستراحة من ${t.subject} · ${clock(elapsed(t))}`;
     const lx = visible(w).reduce((b,x) => !b || x.at > b.at ? x : b, null);
     $("last-"+w).textContent = lx ? `آخر جلسة: ${lx.subject} · ${clock(lx.secs)} · ${timeRange(lx)}` : "ماكو جلسات بعد";
@@ -709,7 +739,9 @@ async function start() {
   // إشعارات تيليگرام (التوكن محفوظ بقاعدة البيانات، مو بالكود)
   let tg = {};
   const api = async (method, params = {}) => {
-    const r = await (await fetch(`https://api.telegram.org/bot${tg.token}/${method}?${new URLSearchParams(params)}`)).json();
+    let r;
+    try { r = await (await fetch(`https://api.telegram.org/bot${tg.token}/${method}?${new URLSearchParams(params)}`, {signal: AbortSignal.timeout?.(10000)})).json(); }
+    catch { throw new Error("تيليگرام ما ينفتح من هذا النت (محجوب بالعراق، يحتاج VPN)"); }
     if (!r.ok) throw new Error(r.description);
     return r.result;
   };
@@ -749,9 +781,15 @@ async function start() {
     lastPoke = Date.now();
     const text = `📣 ${NAME[mine]} ينكزك: قوم اقرا! لا تتكاسل`;
     send(text);
-    if (!tg.token || !tg[other]) return out(`انكتبت بالدردشة بس. ${NAME[other]} بعده ما رابط التيليگرام`);
-    try { await api("sendMessage", {chat_id: tg[other], text: text + "\n" + location.href}); out("وصله إشعار ✅"); }
-    catch (e) { lastPoke = 0; out("ما وصل الإشعار: " + e.message); }
+    // واتساب: يشتغل بالعراق، تختار صاحبك وتضغط إرسال
+    const status = el("div", "انكتبت بالدردشة ✅");
+    const wa = el("a", "📲 دزها لـ" + NAME[other] + " بالواتساب", "wa");
+    wa.href = "https://wa.me/?text=" + encodeURIComponent(text + "\n" + location.href);
+    wa.target = "_blank"; wa.rel = "noopener";
+    $("poke-out").replaceChildren(status, wa);
+    if (!tg.token || !tg[other]) return;
+    try { await api("sendMessage", {chat_id: tg[other], text: text + "\n" + location.href}); status.textContent = "وصله إشعار تيليگرام ✅"; }
+    catch (e) { lastPoke = 0; status.textContent = "إشعار تيليگرام ما وصل، استعمل الواتساب 👇"; }
   };
   function listen() {
     stops.push(D.onSnapshot(D.doc(db,"config","telegram"), snap => { tg = snap.data() || {}; tgStatus(); }, fail));
