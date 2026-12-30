@@ -37,6 +37,7 @@ table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px;text-al
 th,td{border:2px solid #141414;padding:5px 3px;overflow-wrap:anywhere}
 th{background:var(--bg,#f7901e)}
 #msg{font-size:14px}
+#toast{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:12px;right:12px;width:auto;margin:0;z-index:40;background:#fff;color:#141414;border:3px solid #141414;border-radius:18px;box-shadow:-4px 4px 0 #141414;padding:12px;text-align:right;white-space:pre-line;font-weight:900}#toast.hide{display:none}
 #chat-open{position:fixed;left:14px;bottom:14px;width:60px;height:60px;padding:0;border-radius:50%;background:var(--bg,#f7901e);font-size:26px;box-shadow:-4px 4px 0 #141414;z-index:9}
 #chat-open.new::after{content:"";position:absolute;top:-4px;right:-4px;width:20px;height:20px;border-radius:50%;background:#e00000;border:3px solid #fff}
 #chat{position:fixed;left:10px;bottom:84px;width:min(360px,calc(100% - 20px));height:min(560px,75vh);display:flex;flex-direction:column;margin:0;z-index:9}
@@ -65,7 +66,7 @@ th{background:var(--bg,#f7901e)}
 </head>
 <body>
 <main>
-<div class="box"><h1>محمد وعلي</h1><div class="small">نسخة ١٠</div><div id="msg">ديحمّل…</div></div>
+<div class="box"><h1>محمد وعلي</h1><div class="small">نسخة ١١</div><div id="msg">ديحمّل…</div></div>
 <form id="login" class="box hide">
 <input id="email" type="email" placeholder="الإيميل" autocomplete="username" required>
 <input id="pass" type="password" placeholder="كلمة السر" autocomplete="current-password" required>
@@ -142,6 +143,7 @@ th{background:var(--bg,#f7901e)}
 <button id="out" class="hide" type="button">تسجيل خروج</button>
 </main>
 <div id="dark" class="hide"><div id="dark-clock">00:00:00</div><div id="dark-sub"></div><button type="button" id="dark-close">رجوع</button></div>
+<button id="toast" class="hide" type="button" aria-live="polite"></button>
 <button id="chat-open" class="hide" type="button">💬</button>
 <div id="chat" class="box hide">
 <b>دردشة محمد وعلي</b>
@@ -546,6 +548,19 @@ function stickerImg(code) {
   img.src = `https://fonts.gstatic.com/s/e/notoemoji/latest/${code}/512.webp`;
   return img;
 }
+// إشعار داخل الموقع لمن يوصلني شي من صاحبي
+let toastTimer = 0;
+const readAt = () => { try { return +localStorage.getItem("chat-read-" + mine) || 0; } catch { return 0; } };
+const markRead = () => { try { localStorage.setItem("chat-read-" + mine, messages[messages.length-1]?.at || 0); } catch {} };
+function toast(fresh) {
+  const x = fresh[fresh.length-1];
+  const what = x.sticker ? "دزلك ملصق" : x.text;
+  $("toast").textContent = `🔔 ${NAME[x.w]} دز رسالة${fresh.length > 1 ? ` (${fresh.length} جديدة)` : ""}\n${what}`;
+  show("toast", true);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => show("toast", false), 8000);
+  ding();
+}
 function drawChat() {
   $("chat-list").replaceChildren(...messages.map(x => {
     const info = `${NAME[x.w]} · ${when(x.at)} ${hm(x.at)}`;
@@ -730,10 +745,13 @@ async function start() {
     show("stickers", $("stickers").classList.contains("hide"));
     $("chat-list").scrollTop = $("chat-list").scrollHeight;
   };
+  $("toast").onclick = () => { show("toast", false); if ($("chat").classList.contains("hide")) $("chat-open").onclick(); };
   $("chat-open").onclick = () => {
     show("chat", $("chat").classList.contains("hide"));
     show("stickers", false);
     $("chat-open").classList.remove("new");
+    show("toast", false);
+    markRead();
     drawChat();
   };
   // إشعارات تيليگرام (التوكن محفوظ بقاعدة البيانات، مو بالكود)
@@ -814,8 +832,12 @@ async function start() {
     stops.push(D.onSnapshot(D.doc(db,"config","chat"), snap => {
       messages = snap.data()?.list || [];
       const lastMsg = messages.at(-1);
-      if (seen !== null && lastMsg && lastMsg.at > seen && lastMsg.w !== mine && $("chat").classList.contains("hide")) $("chat-open").classList.add("new");
+      // أول فتحة: اللي ما قريته. بعدها: الجديد بس
+      const after = seen ?? readAt();
+      const fresh = messages.filter(x => x.at > after && x.w !== mine);
       seen = lastMsg?.at || 0;
+      if (!$("chat").classList.contains("hide")) markRead();
+      else if (fresh.length) { $("chat-open").classList.add("new"); toast(fresh); }
       drawChat();
     }, chatFail));
   }
@@ -824,7 +846,7 @@ async function start() {
     players = {}; sessions = {m:[], a:[]}; list = []; messages = []; mine = null;
     IDS.forEach(w => $("img-"+w).src = "data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==");
     show("login", !u); show("out", !!u); show("app", false); show("who", false);
-    show("chat", false); show("chat-open", false); $("chat-list").replaceChildren();
+    show("chat", false); show("chat-open", false); show("toast", false); $("chat-list").replaceChildren();
     $("msg").textContent = u ? "ديحمّل…" : "سجّل دخولك";
     if (!u) return;
     stops.push(D.onSnapshot(D.collection(db,"players"), {includeMetadataChanges:true}, snap => {
