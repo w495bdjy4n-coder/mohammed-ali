@@ -74,7 +74,7 @@ body.xmas h2{color:#fff;background:#14532d;border:3px solid #fff;border-radius:3
 </head>
 <body>
 <main>
-<div class="box"><h1>محمد وعلي</h1><div class="small">نسخة ١٣</div><div id="msg">ديحمّل…</div></div>
+<div class="box"><h1>محمد وعلي</h1><div class="small">نسخة ١٤</div><div id="msg">ديحمّل…</div></div>
 <form id="login" class="box hide">
 <input id="email" type="email" placeholder="الإيميل" autocomplete="username" required>
 <input id="pass" type="password" placeholder="كلمة السر" autocomplete="current-password" required>
@@ -611,8 +611,11 @@ document.querySelectorAll("[data-ago]").forEach(b => b.onclick = () => {
   drawHistory();
 });
 const setTheme = c => { document.body?.classList.toggle("xmas", c === "xmas"); document.body?.style.setProperty("--bg", c === "xmas" ? "#ff6b6b" : c); $("theme").value = c; };
-try { const c = localStorage.getItem("theme"); if (c) setTheme(c); } catch {}
-$("theme").onchange = () => { setTheme($("theme").value); try { localStorage.setItem("theme", $("theme").value); } catch {} };
+// الكرسمس هو البداية؛ مفتاح جديد حتى اللون القديم المحفوظ ما يغطي عليه
+let savedTheme = null;
+try { savedTheme = localStorage.getItem("theme2"); } catch {}
+setTheme(savedTheme || "xmas");
+$("theme").onchange = () => { setTheme($("theme").value); try { localStorage.setItem("theme2", $("theme").value); } catch {} };
 $("goal").replaceChildren(...Array.from({length:12}, (_,i) => { const o = el("option", (i+1) + " ساعة"); o.value = i+1; return o; }));
 // أدوات التركيز
 let pomoStart = 0, pomoPhase = "", breatheStart = 0, sound = null;
