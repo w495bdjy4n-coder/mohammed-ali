@@ -66,7 +66,7 @@ th{background:var(--bg,#f7901e)}
 </head>
 <body>
 <main>
-<div class="box"><h1>محمد وعلي</h1><div class="small">نسخة 2</div><div id="msg">ديحمّل…</div></div>
+<div class="box"><h1>محمد وعلي</h1><div class="small">نسخة ١٢</div><div id="msg">ديحمّل…</div></div>
 <form id="login" class="box hide">
 <input id="email" type="email" placeholder="الإيميل" autocomplete="username" required>
 <input id="pass" type="password" placeholder="كلمة السر" autocomplete="current-password" required>
@@ -187,7 +187,18 @@ const day = ms => { const d = new Date(ms); d.setHours(0,0,0,0); return d.getTim
 const prevDay = ms => { const d = new Date(ms); d.setDate(d.getDate() - 1); return d.getTime(); };
 const hm = ms => new Date(ms).toLocaleTimeString("ar-IQ", {hour:"numeric", minute:"2-digit"});
 const when = ms => { const d = day(ms), t = day(Date.now()); return d === t ? "اليوم" : d === prevDay(t) ? "أمس" : new Date(ms).toLocaleDateString("ar-IQ", {day:"numeric", month:"numeric"}); };
-const timeRange = x => `${when(x.at)} من ${hm(x.from || x.at - x.secs*1000)} إلى ${hm(x.at)}`;
+// فترات القراية وحدها، والاستراحة تبين بيناتهن (استراحة أقل من دقيقة ما تنحسب فاصل)
+const joinParts = parts => parts.reduce((out,q) => {
+  const last = out[out.length-1];
+  if (last && q.s - last.e < 60000) last.e = q.e; else out.push({s:q.s, e:q.e});
+  return out;
+}, []);
+const readRanges = parts => joinParts(parts).map(q => `من ${hm(q.s)} إلى ${hm(q.e)}`).join(" ☕ استراحة ☕ ");
+const timeRange = x => {
+  const parts = partsOf(x), end = parts[parts.length-1].e;
+  const stopped = x.parts?.length && (x.secs || 0) < MAX && x.at - end >= 60000;
+  return `${when(x.at)} ${readRanges(parts)}` + (stopped ? ` · ☕ وكفت للاستراحة ${hm(end)}` : "");
+};
 const MIN_SUBJECT = 15 * 60; // المادة ما تنحسب إلا إذا مجموعها باليوم ربع ساعة
 const nextDay = ms => { const d = new Date(ms); d.setDate(d.getDate() + 1); return d.getTime(); };
 // فترات القراية الفعلية لجلسة محفوظة
@@ -216,7 +227,7 @@ function split(subject, secs, parts, open) {
     for (let a = q.s; a < q.e;) {
       const d = day(a), b = Math.min(q.e, nextDay(d));
       const r = byDay.get(d) || {day:d, len:0, from:a, to:b};
-      r.len += b - a; r.to = b; byDay.set(d, r); all += b - a; a = b;
+      r.len += b - a; r.to = b; (r.parts ||= []).push({s:a, e:b}); byDay.set(d, r); all += b - a; a = b;
     }
   });
   if (!all) return [];
@@ -227,7 +238,7 @@ function split(subject, secs, parts, open) {
     seen += r.len;
     const upto = Math.round(secs * seen / all), part = upto - given;
     given = upto;
-    return {subject, day:r.day, secs:part, from:r.from, to:open && i === rows.length-1 ? null : r.to};
+    return {subject, day:r.day, secs:part, from:r.from, to:open && i === rows.length-1 ? null : r.to, parts:r.parts};
   });
 }
 function pieces(w) {
@@ -282,7 +293,9 @@ function drawHistory() {
   const time = ms => hm(ms);
   $("hist-rows").replaceChildren(...items.map(x => {
     const row = el("tr");
-    row.append(el("td", x.subject), el("td", time(x.from)), el("td", x.to ? time(x.to) : "بعده يقرا"), el("td", clock(x.secs)));
+    const cell = el("td", x.subject), p = joinParts(x.parts);
+    if (p.length > 1) cell.append(el("div", p.slice(1).map((q,i) => `☕ ${hm(p[i].e)}–${hm(q.s)}`).join("\n"), "small"));
+    row.append(cell, el("td", time(x.from)), el("td", x.to ? time(x.to) : "بعده يقرا"), el("td", clock(x.secs)));
     return row;
   }));
   if (!items.length) {
@@ -331,7 +344,7 @@ function report() {
       const item = el("div", "", "item");
       item.append(
         el("div", `📘 ${x.subject} · ${clock(x.secs)}`),
-        el("div", `من ${hm(x.from)} · ${x.to ? "إلى " + hm(x.to) : "بعده ما خلص"}`, "small")
+        el("div", readRanges(x.parts) + (x.to ? "" : " · بعده ما خلص"), "small")
       );
       box.append(item);
     });
