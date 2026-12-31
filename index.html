@@ -74,7 +74,7 @@ body.xmas h2{color:#fff;background:#14532d;border:3px solid #fff;border-radius:3
 </head>
 <body>
 <main>
-<div class="box"><h1>محمد وعلي</h1><div class="small">نسخة ١٤</div><div id="msg">ديحمّل…</div></div>
+<div class="box"><h1>محمد وعلي</h1><div class="small">نسخة ١٥</div><div id="msg">ديحمّل…</div></div>
 <form id="login" class="box hide">
 <input id="email" type="email" placeholder="الإيميل" autocomplete="username" required>
 <input id="pass" type="password" placeholder="كلمة السر" autocomplete="current-password" required>
@@ -404,6 +404,16 @@ function xpOf(w) {
   byDay.forEach((secs, d) => { xp += Math.floor(secs/60) + (byDay.has(prevDay(d)) ? 25 : 0) + (secs >= 7200 ? 50 : 0); });
   return xp;
 }
+// آخر دخول للموقع (حتى لو ما قرا)
+const lastSeen = at => !at ? "👀 ماكو دخول مسجل" : Date.now() - at < 150000 ? "🟢 فاتح الموقع هسه" : `👀 آخر دخول: ${when(at)} ${hm(at)}`;
+let pingAt = 0;
+function ping(force) {
+  if (!mine || (!force && Date.now() - pingAt < 50000)) return;
+  pingAt = Date.now();
+  save({seen: pingAt});
+}
+setInterval(() => { if (document.visibilityState === "visible") ping(); render(); }, 60000);
+document.addEventListener("visibilitychange", () => ping(true));
 function showLevel(w, streak) {
   let left = xpOf(w), level = 1, need = 200;
   const xp = left;
@@ -414,7 +424,8 @@ function showLevel(w, streak) {
     el("div", `${TITLES.find(t => level >= t[0])[1]} · مستوى ${level}`),
     bar,
     el("div", `${xp} XP · باقي ${need - left} للمستوى ${level+1}`),
-    el("div", `🔥 ${streak} يوم`)
+    el("div", `🔥 ${streak} يوم`),
+    el("div", lastSeen(players[w]?.seen))
   );
 }
 // المدرّب: يحلل جلساتي أنا بس (آخر ١٤ يوم) ويكول وين الضعف
@@ -867,7 +878,7 @@ async function start() {
   }
   U.onAuthStateChanged(auth, u => {
     user = u; stops.forEach(f => f()); stops = []; listening = false; seen = null; histDay = null;
-    players = {}; sessions = {m:[], a:[]}; list = []; messages = []; mine = null;
+    pingAt = 0; players = {}; sessions = {m:[], a:[]}; list = []; messages = []; mine = null;
     IDS.forEach(w => $("img-"+w).src = "data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==");
     show("login", !u); show("out", !!u); show("app", false); show("who", false);
     show("chat", false); show("chat-open", false); show("toast", false); $("chat-list").replaceChildren();
@@ -876,6 +887,7 @@ async function start() {
     stops.push(D.onSnapshot(D.collection(db,"players"), {includeMetadataChanges:true}, snap => {
       players = {}; snap.forEach(d => players[d.id] = d.data());
       mine = IDS.find(w => players[w]?.uid === u.uid) || null;
+      if (document.visibilityState === "visible") ping();
       show("who", !mine); show("app", !!mine);
       $("msg").textContent = mine ? "هلا " + NAME[mine] : "اختار اسمك";
       if (mine && !listening && !snap.metadata.hasPendingWrites) listen();
