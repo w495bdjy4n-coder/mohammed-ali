@@ -73,22 +73,11 @@ body.xmas::after{content:"";position:fixed;inset:0;z-index:50;pointer-events:non
 @media (prefers-reduced-motion:reduce){body.xmas::after{animation:none;display:none}}
 body.xmas .box{border-color:#14532d;box-shadow:-5px 5px 0 #14532d}
 body.xmas h2{color:#fff;background:#14532d;border:3px solid #fff;border-radius:30px;text-align:center;padding:6px 12px}
-/* خلفيات متحركة لكل لون */
-body.scene{background:var(--deep)}
-body.scene::before,body.scene::after{content:"";position:fixed;left:0;right:0;bottom:0;top:-520px;pointer-events:none;will-change:transform}
-body.scene::before{z-index:-1;background:var(--tile) 0 0/260px 260px;animation:drift 26s linear infinite}
-body.scene::after{z-index:50;opacity:.5;background:var(--fall) 0 0/260px 520px;animation:fall 14s linear infinite}
-body.scene.up::after{animation-direction:reverse}
-@keyframes drift{to{transform:translateY(520px)}}
-@keyframes fall{to{transform:translateY(520px)}}
-@media (prefers-reduced-motion:reduce){body.scene::before{animation:none}body.scene::after{display:none}}
-body.scene .box{border-color:#141414;box-shadow:-5px 5px 0 rgba(0,0,0,.45)}
-body.scene h2{color:#141414;background:#fff;border:3px solid #141414;border-radius:30px;text-align:center;padding:6px 12px}
 </style>
 </head>
 <body>
 <main>
-<div class="box"><h1>محمد وعلي</h1><div class="small">نسخة ٢١</div><div id="msg">ديحمّل…</div></div>
+<div class="box"><h1>محمد وعلي</h1><div class="small">نسخة ٢٢</div><div id="msg">ديحمّل…</div></div>
 <form id="login" class="box hide">
 <input id="email" type="email" placeholder="الإيميل" autocomplete="username" required>
 <input id="pass" type="password" placeholder="كلمة السر" autocomplete="current-password" required>
@@ -531,39 +520,7 @@ document.querySelectorAll("[data-ago]").forEach(b => b.onclick = () => {
   histDay = ago ? d.getTime() : null;
   drawHistory();
 });
-// ملصقات كل لون: [الكبيرة الثابتة، الصغيرة اللي تتحرك، تصعد لفوك؟]
-const SCENES = {
-  "#f7901e":["🍊 🦊 📚 🎃 🥕 🍁 🏀","🍂 🍁 ✨"],
-  "#4cc3ff":["🐳 🐠 🐬 🐙 🐚 🦀 🐢","🫧 🫧 🐟",true],
-  "#5ed88a":["🐸 🌵 🍀 🐢 🦖 🌳 🍏","🍃 🌿 🍀"],
-  "#ff8fc7":["🦄 🍭 🎀 🧁 🌷 🍓 🐰","🌸 💗 ✨"],
-  "#b9a1ff":["🪐 🚀 🌙 👾 🔮 🍇 🛸","⭐ ✨ 💫"],
-  "#ff6b6b":["🍒 🌹 🍓 🎈 🐞 🍎 🎁","❤️ 🎈 ✨",true],
-  "#ffd43b":["🌻 🐥 🍋 🐝 🌞 🍌 🧀","🌼 ✨ 🐝"],
-  "#2ed9c3":["🍉 🍦 🦩 🌴 🏝️ 🥥 🐠","🫧 🌺 ✨",true],
-  "#a9e34b":["🥝 🐊 🍈 🌱 🐛 🥑 🦜","🍃 🍋 ✨"],
-  "#d4a373":["☕ 🍪 🐻 🥐 🍩 📖 🍫","🍂 ☕ ✨",true],
-  "#adb5bd":["🐼 🐧 🐺 🌧️ 🐘 🎧 🌙","💧 ❄️ 💧"],
-  "#ffb4a2":["🍑 🐱 🌺 🦋 🧸 🍨 🐹","🌸 🦋 ✨"]
-};
-const shade = (hex, k) => "#" + [1,3,5].map(i => Math.round(parseInt(hex.slice(i,i+2),16)*k).toString(16).padStart(2,"0")).join("");
-const picture = (h, body) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="260" height="${h}">${body}</svg>`)}")`;
-const put = (e, x, y, size, turn, ring) => (ring ? `<circle cx="${x}" cy="${y}" r="${size*.74}" fill="#fff" opacity=".93"/>` : "") +
-  `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" dominant-baseline="central" transform="rotate(${turn} ${x} ${y})">${e}</text>`;
-function scene(c) {
-  const [big, small, up] = SCENES[c], a = big.split(" "), f = small.split(" ");
-  const spots = [[46,44,-14],[166,34,10],[108,112,6],[222,104,-9],[42,176,12],[164,182,-12],[96,230,8]];
-  const tile = spots.map(([x,y,r],i) => put(a[i], x, y, 34, r, true)).join("") + put(f[0],220,214,18,0) + put(f[2],104,40,16,0) + put(f[1],30,108,16,10);
-  const fall = [[30,40],[150,90],[230,190],[80,250],[190,320],[40,400],[130,470],[235,440]].map(([x,y],i) => put(f[i%3], x, y, 19, i*23 - 60)).join("");
-  document.body.style.setProperty("--tile", picture(260, tile));
-  document.body.style.setProperty("--fall", picture(520, fall));
-  document.body.style.setProperty("--deep", shade(c, .74));
-  document.body.classList.toggle("up", !!up);
-}
-const setTheme = c => {
-  if (c !== "xmas" && !SCENES[c]) c = "xmas";
-  document.body.classList.toggle("scene", c !== "xmas");
-  if (c !== "xmas") scene(c); document.body?.classList.toggle("xmas", c === "xmas"); document.body?.style.setProperty("--bg", c === "xmas" ? "#ff6b6b" : c); $("theme").value = c; document.querySelector('meta[name="theme-color"]').content = c === "xmas" ? "#a50f1c" : shade(c, .74); };
+const setTheme = c => { document.body?.classList.toggle("xmas", c === "xmas"); document.body?.style.setProperty("--bg", c === "xmas" ? "#ff6b6b" : c); $("theme").value = c; document.querySelector('meta[name="theme-color"]').content = c === "xmas" ? "#a50f1c" : c; };
 // الكرسمس هو البداية؛ مفتاح جديد حتى اللون القديم المحفوظ ما يغطي عليه
 let savedTheme = null;
 try { savedTheme = localStorage.getItem("theme2"); } catch {}
@@ -642,7 +599,7 @@ function initPush() {
 }
 // نتيجة: true وصل، false فشل، null الصديق ما فعّل
 function notifyFriend() {
-  if (Date.now() - lastNotify < 4000) return notifying;
+  if (Date.now() - lastNotify < 1500) return notifying;
   lastNotify = Date.now();
   const subs = (players[mine === "m" ? "a" : "m"]?.push || []).slice(-4);
   notifying = !subs.length ? Promise.resolve(null) : Promise.all(subs.map(endpoint =>
@@ -755,7 +712,7 @@ async function start() {
   let lastPoke = 0;
   $("poke").onclick = async () => {
     const other = mine === "m" ? "a" : "m", out = t => $("poke-out").textContent = t;
-    if (Date.now() - lastPoke < 5000) return out("انتظر ٥ ثواني 😅");
+    if (Date.now() - lastPoke < 2000) return out("انتظر ثانيتين 😅");
     lastPoke = Date.now();
     const text = `📣 ${NAME[mine]} ينكزك: قوم اقرا! لا تتكاسل`;
     send(text);
