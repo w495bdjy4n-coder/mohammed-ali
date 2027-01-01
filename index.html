@@ -73,16 +73,20 @@ body.xmas::after{content:"";position:fixed;inset:0;z-index:50;pointer-events:non
 @media (prefers-reduced-motion:reduce){body.xmas::after{animation:none;display:none}}
 body.xmas .box{border-color:#14532d;box-shadow:-5px 5px 0 #14532d}
 body.xmas h2{color:#fff;background:#14532d;border:3px solid #fff;border-radius:30px;text-align:center;padding:6px 12px}
+#tg-status,#tg-token,#tg-save,#tg-open,#tg-link{display:none!important}
 </style>
 </head>
 <body>
 <main>
-<div class="box"><h1>محمد وعلي</h1><div class="small">نسخة ١٥</div><div id="msg">ديحمّل…</div></div>
+<div class="box"><h1>محمد وعلي</h1><div class="small">نسخة ١٨</div><div id="msg">ديحمّل…</div></div>
 <form id="login" class="box hide">
 <input id="email" type="email" placeholder="الإيميل" autocomplete="username" required>
 <input id="pass" type="password" placeholder="كلمة السر" autocomplete="current-password" required>
 <button class="go">دخول</button>
 </form>
+<div class="box hide" id="push-box"><b>🔔 الإشعارات</b>
+<div class="small" id="push-out">فعّلها حتى يوصلك إشعار من صاحبك والتطبيق مسدود</div>
+<button type="button" id="push-on">فعّل الإشعارات</button></div>
 <div id="who" class="box hide">إنت منو؟<button type="button" data-w="m">محمد</button><button type="button" data-w="a">علي</button></div>
 <div id="app" class="hide">
 <h2>منو قرا أكثر؟</h2>
@@ -691,6 +695,46 @@ $("pomo").onclick = () => {
   if (!pomoStart) $("pomo-out").textContent = "";
 };
 $("breathe").onclick = () => { breatheStart = Date.now(); toolsTick(); };
+// الإشعارات: سيرفر صغير على Cloudflare يوصل النكزة لموبايل الصديق
+const PUSH_URL = "https://mohammed-ali-push.mohammed-ali-study.workers.dev/push";
+const PUSH_KEY = "BIZkWtztEcpKcpMi7rblQtrGK3TlYH06wdl9Y4Qp5nnbO0QaEB3OmiGNDiUkDjftub0kA17_PnxKHFcC1kBcneM";
+const canPush = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+let pushReady = false, lastNotify = 0, notifying = Promise.resolve(null);
+async function subscribePush() {
+  await navigator.serviceWorker.register("sw.js?me=" + mine);
+  const reg = await navigator.serviceWorker.ready;
+  const raw = atob(PUSH_KEY.replace(/-/g,"+").replace(/_/g,"/"));
+  const sub = await reg.pushManager.getSubscription() ||
+    await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:Uint8Array.from(raw, c => c.charCodeAt(0))});
+  await savePush(sub.endpoint);
+  show("push-box", false);
+}
+let savePush = async () => {};
+function initPush() {
+  if (pushReady || !mine) return;
+  pushReady = true;
+  if (canPush() && Notification.permission === "granted") return void subscribePush().catch(() => show("push-box", true));
+  show("push-box", true);
+}
+$("push-on").onclick = async () => {
+  const out = t => $("push-out").textContent = t;
+  if (!canPush()) return out("هذا المتصفح ما يدعم الإشعارات. على الآيباد: زر المشاركة ← إضافة إلى الشاشة الرئيسية، وافتحه من الأيقونة");
+  try {
+    if (await Notification.requestPermission() !== "granted") return out("ما انطيت الإذن. فعّل الإشعارات للموقع من إعدادات الجهاز");
+    out("دا أفعّل…");
+    await subscribePush();
+  } catch (e) { out("ما تفعلت: " + e.message); }
+};
+// نتيجة: true وصل، false فشل، null الصديق ما فعّل
+function notifyFriend() {
+  if (Date.now() - lastNotify < 20000) return notifying;
+  lastNotify = Date.now();
+  const subs = (players[mine === "m" ? "a" : "m"]?.push || []).slice(-4);
+  notifying = !subs.length ? Promise.resolve(null) : Promise.all(subs.map(endpoint =>
+    fetch(PUSH_URL, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({endpoint})})
+      .then(r => r.ok).catch(() => false))).then(x => x.some(Boolean));
+  return notifying;
+}
 async function start() {
   const base = "https://www.gstatic.com/firebasejs/10.12.2/";
   const [A, U, D] = await Promise.all(["app","auth","firestore"].map(n => import(base + "firebase-" + n + ".js")));
@@ -763,6 +807,7 @@ async function start() {
     try {
       if (messages.length < 150) await D.setDoc(ref, {list:D.arrayUnion(msg)}, {merge:true});
       else await D.setDoc(ref, {list:[...messages.slice(-99), msg]});
+      notifyFriend();
     } catch (e) { chatFail(e); }
   }
   $("chat-form").onsubmit = e => {
@@ -843,10 +888,10 @@ async function start() {
     wa.href = "https://wa.me/?text=" + encodeURIComponent(text + "\n" + location.href);
     wa.target = "_blank"; wa.rel = "noopener";
     $("poke-out").replaceChildren(status, wa);
-    if (!tg.token || !tg[other]) return;
-    try { await api("sendMessage", {chat_id: tg[other], text: text + "\n" + location.href}); status.textContent = "وصله إشعار تيليگرام ✅"; }
-    catch (e) { lastPoke = 0; status.textContent = "إشعار تيليگرام ما وصل، استعمل الواتساب 👇"; }
+    const sent = await notifyFriend();
+    status.textContent = sent ? "وصل الإشعار لموبايله ✅" : sent === null ? NAME[other] + " بعده ما فعّل الإشعارات، استعمل الواتساب 👇" : "الإشعار ما وصل، استعمل الواتساب 👇";
   };
+  savePush = endpoint => D.updateDoc(D.doc(db,"players",mine), {push:D.arrayUnion(endpoint)});
   function listen() {
     stops.push(D.onSnapshot(D.doc(db,"config","telegram"), snap => { tg = snap.data() || {}; tgStatus(); }, fail));
     $("hist-who").value = mine;
@@ -881,7 +926,7 @@ async function start() {
   }
   U.onAuthStateChanged(auth, u => {
     user = u; stops.forEach(f => f()); stops = []; listening = false; seen = null; histDay = null;
-    pingAt = 0; players = {}; sessions = {m:[], a:[]}; list = []; messages = []; mine = null;
+    pingAt = 0; pushReady = false; show("push-box", false); players = {}; sessions = {m:[], a:[]}; list = []; messages = []; mine = null;
     IDS.forEach(w => $("img-"+w).src = "data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==");
     show("login", !u); show("out", !!u); show("app", false); show("who", false);
     show("chat", false); show("chat-open", false); show("toast", false); $("chat-list").replaceChildren();
@@ -891,6 +936,7 @@ async function start() {
       players = {}; snap.forEach(d => players[d.id] = d.data());
       mine = IDS.find(w => players[w]?.uid === u.uid) || null;
       if (document.visibilityState === "visible") ping();
+      initPush();
       show("who", !mine); show("app", !!mine);
       $("msg").textContent = mine ? "هلا " + NAME[mine] : "اختار اسمك";
       if (mine && !listening && !snap.metadata.hasPendingWrites) listen();
