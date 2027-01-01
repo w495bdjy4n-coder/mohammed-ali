@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#a50f1c">
+<title>محمد وعلي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg,#f7901e);color:#141414;font-family:Cairo,sans-serif;font-weight:700;padding:14px 14px 90px;line-height:1.5}
+main{max-width:460px;margin:auto}
+.box{background:#fff;border:3px solid #141414;box-shadow:-5px 5px 0 #141414;padding:12px;margin:0 0 14px 5px}
+h1{font-size:24px;font-weight:900}h2{font-size:26px;font-weight:900;margin:16px 0 8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center;margin-top:12px}
+.xpbar{height:10px;border:2px solid #141414;border-radius:10px;overflow:hidden;margin:4px 0}.xpbar div{height:100%;background:var(--bg,#f7901e)}
+.wa{display:block;margin-top:8px;padding:9px;border:3px solid #141414;border-radius:30px;text-align:center;background:#3ccf6e;color:#141414;font-weight:900;text-decoration:none}
+.num{font-size:34px;font-weight:900;line-height:1.4}
+button,select,input{font:inherit;border:3px solid #141414;border-radius:30px;padding:9px 14px;width:100%;margin-top:8px;background:#fff;color:#141414}
+input[type=date]{display:block;max-width:100%;min-width:0;min-height:50px;-webkit-appearance:none;appearance:none;text-align:center}
+button{cursor:pointer;font-weight:900}
+.go{background:var(--bg,#f7901e);font-size:20px}
+.bar{display:flex;height:14px;border:2px solid #141414;background:#eee}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+#clock{font-size:46px;font-weight:900;text-align:center;direction:ltr}
+.hide{display:none}
+.small{font-size:12px}
+.ring{position:relative;max-width:260px;margin:auto}.ring svg{width:100%;display:block}.ring .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring #clock{font-size:34px;line-height:1.3}
+#arc{stroke:var(--bg,#f7901e)}
+#goal-m,#goal-a{background:var(--bg,#f7901e)}
+.mood{font-size:12px;padding:4px}.nav{width:auto;margin:0;padding:2px 12px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0;text-align:center;font-size:12px}.cal>div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px}
+summary{cursor:pointer;font-weight:900;font-size:18px}.item{border-top:2px solid #141414;padding:8px 0;margin-top:8px}
+.face{width:88px;height:88px;border-radius:50%;border:4px solid #141414;object-fit:cover;background:#fdf3e1}
+.three{display:flex;gap:6px}.three button{font-size:13px;padding:6px}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px;text-align:center}
+th,td{border:2px solid #141414;padding:5px 3px;overflow-wrap:anywhere}
+th{background:var(--bg,#f7901e)}
+#msg{font-size:14px}
+#toast{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:12px;right:12px;width:auto;margin:0;z-index:40;background:#fff;color:#141414;border:3px solid #141414;border-radius:18px;box-shadow:-4px 4px 0 #141414;padding:12px;text-align:right;white-space:pre-line;font-weight:900}#toast.hide{display:none}
+#chat-open{position:fixed;left:14px;bottom:14px;width:60px;height:60px;padding:0;border-radius:50%;background:var(--bg,#f7901e);font-size:26px;box-shadow:-4px 4px 0 #141414;z-index:9}
+#chat-open.new::after{content:"";position:absolute;top:-4px;right:-4px;width:20px;height:20px;border-radius:50%;background:#e00000;border:3px solid #fff}
+#chat{position:fixed;left:10px;bottom:84px;width:min(360px,calc(100% - 20px));height:min(560px,75vh);display:flex;flex-direction:column;margin:0;z-index:9}
+#chat.hide,#chat-open.hide{display:none}
+#chat-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:8px 0}
+.bubble{flex-shrink:0;max-width:80%;padding:5px 12px;border:2px solid #141414;border-radius:16px;align-self:flex-end;background:#eee;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.bubble.me{align-self:flex-start;background:var(--bg,#f7901e)}
+.bubble.sticker{border:0;background:none;padding:0;text-align:center}
+.bubble.sticker img{display:block;width:110px;height:110px}
+.big-emoji{font-size:72px;line-height:1.3}
+#chat-quick,#chat-form{display:flex;gap:6px}
+#chat-quick button{padding:2px}
+#chat-form input{flex:1;min-width:0}
+#chat-form button{width:auto}
+#stickers{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;height:170px;flex-shrink:0;overflow-y:auto;border-top:2px solid #141414;margin-top:8px;padding-top:6px}
+#stickers.hide{display:none}
+#stickers button{margin:0;padding:2px;border:0;background:none;aspect-ratio:1;font-size:30px}
+#stickers img{display:block;width:100%;height:100%}
+#tg-open{display:block;margin-top:8px;padding:9px;border:3px solid #141414;border-radius:30px;text-align:center;color:#141414;font-weight:900}#tg-open.hide{display:none}
+.big{text-align:center;font-size:22px;font-weight:900;margin-top:6px}
+.line{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:2px solid #141414;padding:8px 0;margin-top:8px}
+.line button{width:auto;margin:0;padding:2px 12px}
+#dark{position:fixed;inset:0;z-index:30;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+#dark.hide{display:none}#dark-clock{font-size:clamp(44px,14vw,90px);font-weight:900;direction:ltr}#dark button{max-width:200px}
+/* ثيم الكرسمس */
+body.xmas{background:#a50f1c}
+body.xmas::before{content:"";position:fixed;inset:0;z-index:-1;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22260%22%20height%3D%22260%22%3E%3Cg%20transform%3D%22translate%2852%2056%29%22%3E%3Crect%20x%3D%22-6%22%20y%3D%2230%22%20width%3D%2212%22%20height%3D%2214%22%20fill%3D%22%237a4a24%22/%3E%3Cpath%20d%3D%22M0%20-30L22%200H-22ZM0%20-14L28%2016H-28ZM0%202L34%2032H-34Z%22%20fill%3D%22%231f8a4c%22/%3E%3Cpath%20d%3D%22M0%20-42l3.5%208%208.5%20.8-6.5%205.6%202%208.4-7.5-4.6-7.5%204.6%202-8.4-6.5-5.6%208.5-.8z%22%20fill%3D%22%23ffd43b%22/%3E%3Ccircle%20cx%3D%22-8%22%20cy%3D%220%22%20r%3D%223.5%22%20fill%3D%22%23ffd43b%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2213%22%20r%3D%223.5%22%20fill%3D%22%23e63946%22/%3E%3Ccircle%20cx%3D%22-16%22%20cy%3D%2226%22%20r%3D%223.5%22%20fill%3D%22%234cc3ff%22/%3E%3Ccircle%20cx%3D%228%22%20cy%3D%2226%22%20r%3D%223.5%22%20fill%3D%22%23fff%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28160%2038%29%22%3E%3Crect%20width%3D%2234%22%20height%3D%2228%22%20rx%3D%223%22%20fill%3D%22%232a9d5c%22/%3E%3Crect%20x%3D%2214%22%20width%3D%226%22%20height%3D%2228%22%20fill%3D%22%23ffd43b%22/%3E%3Crect%20y%3D%226%22%20width%3D%2234%22%20height%3D%225%22%20fill%3D%22%23ffd43b%22/%3E%3Cpath%20d%3D%22M17%200C2%20-14%204%204%2017%200C30%204%2032%20-14%2017%200Z%22%20fill%3D%22%23ffd43b%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28226%20120%29%22%3E%3Cpath%20d%3D%22M0%20-26V-14%22%20stroke%3D%22%23ffd43b%22%20stroke-width%3D%222%22/%3E%3Crect%20x%3D%22-5%22%20y%3D%22-16%22%20width%3D%2210%22%20height%3D%226%22%20fill%3D%22%23ffd43b%22/%3E%3Ccircle%20r%3D%2213%22%20fill%3D%22%232a9d5c%22/%3E%3Ccircle%20cx%3D%22-5%22%20cy%3D%22-5%22%20r%3D%223.5%22%20fill%3D%22%23fff%22%20opacity%3D%22.6%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28112%20108%29%20rotate%2818%29%22%20fill%3D%22none%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M0%2040V8a10%2010%200%200%201%2020%200v3%22%20stroke%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M0%2040V8a10%2010%200%200%201%2020%200v3%22%20stroke%3D%22%23e63946%22%20stroke-dasharray%3D%226%209%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%2822%20150%29%22%3E%3Cpath%20d%3D%22M2%2030C8%204%2030%20-6%2046%2014L34%2014L40%2030Z%22%20fill%3D%22%23e63946%22/%3E%3Crect%20y%3D%2227%22%20width%3D%2244%22%20height%3D%2210%22%20rx%3D%225%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2247%22%20cy%3D%2216%22%20r%3D%226%22%20fill%3D%22%23fff%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28186%20200%29%22%3E%3Crect%20x%3D%22-6%22%20y%3D%2230%22%20width%3D%2212%22%20height%3D%2214%22%20fill%3D%22%237a4a24%22/%3E%3Cpath%20d%3D%22M0%20-30L22%200H-22ZM0%20-14L28%2016H-28ZM0%202L34%2032H-34Z%22%20fill%3D%22%231f8a4c%22/%3E%3Cpath%20d%3D%22M0%20-42l3.5%208%208.5%20.8-6.5%205.6%202%208.4-7.5-4.6-7.5%204.6%202-8.4-6.5-5.6%208.5-.8z%22%20fill%3D%22%23ffd43b%22/%3E%3Ccircle%20cx%3D%22-8%22%20cy%3D%220%22%20r%3D%223.5%22%20fill%3D%22%23ffd43b%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2213%22%20r%3D%223.5%22%20fill%3D%22%23e63946%22/%3E%3Ccircle%20cx%3D%22-16%22%20cy%3D%2226%22%20r%3D%223.5%22%20fill%3D%22%234cc3ff%22/%3E%3Ccircle%20cx%3D%228%22%20cy%3D%2226%22%20r%3D%223.5%22%20fill%3D%22%23fff%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%2870%20214%29%22%3E%3Crect%20width%3D%2234%22%20height%3D%2228%22%20rx%3D%223%22%20fill%3D%22%234c8dff%22/%3E%3Crect%20x%3D%2214%22%20width%3D%226%22%20height%3D%2228%22%20fill%3D%22%23ffd43b%22/%3E%3Crect%20y%3D%226%22%20width%3D%2234%22%20height%3D%225%22%20fill%3D%22%23ffd43b%22/%3E%3Cpath%20d%3D%22M17%200C2%20-14%204%204%2017%200C30%204%2032%20-14%2017%200Z%22%20fill%3D%22%23ffd43b%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28128%2040%29%22%3E%3Cpath%20d%3D%22M0%20-26V-14%22%20stroke%3D%22%23ffd43b%22%20stroke-width%3D%222%22/%3E%3Crect%20x%3D%22-5%22%20y%3D%22-16%22%20width%3D%2210%22%20height%3D%226%22%20fill%3D%22%23ffd43b%22/%3E%3Ccircle%20r%3D%2213%22%20fill%3D%22%23ffd43b%22/%3E%3Ccircle%20cx%3D%22-5%22%20cy%3D%22-5%22%20r%3D%223.5%22%20fill%3D%22%23fff%22%20opacity%3D%22.6%22/%3E%3C/g%3E%3Cpath%20transform%3D%22translate%28115%20185%29%22%20d%3D%22M0%20-9V9M-7.8%20-4.5L7.8%204.5M-7.8%204.5L7.8%20-4.5%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.8%22/%3E%3Cpath%20transform%3D%22translate%28232%2040%29%22%20d%3D%22M0%20-7V7M-6.1%20-3.5L6.1%203.5M-6.1%203.5L6.1%20-3.5%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.8%22/%3E%3Cpath%20transform%3D%22translate%2820%20110%29%22%20d%3D%22M0%20-7V7M-6.1%20-3.5L6.1%203.5M-6.1%203.5L6.1%20-3.5%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.8%22/%3E%3Cpath%20transform%3D%22translate%28160%20130%29%22%20d%3D%22M0%20-11V11M-9.6%20-5.5L9.6%205.5M-9.6%205.5L9.6%20-5.5%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.8%22/%3E%3Cpath%20transform%3D%22translate%2814%20236%29%22%20d%3D%22M0%20-8V8M-7.0%20-4.0L7.0%204.0M-7.0%204.0L7.0%20-4.0%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.8%22/%3E%3Cpath%20transform%3D%22translate%28244%20238%29%22%20d%3D%22M0%20-6V6M-5.2%20-3.0L5.2%203.0M-5.2%203.0L5.2%20-3.0%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.8%22/%3E%3Cpath%20transform%3D%22translate%2892%2012%29%22%20d%3D%22M0%20-5V5M-4.3%20-2.5L4.3%202.5M-4.3%202.5L4.3%20-2.5%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.8%22/%3E%3C/svg%3E") 0 0/260px}
+body.xmas::after{content:"";position:fixed;inset:0;z-index:50;pointer-events:none;opacity:.55;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23fff%22%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2230%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%2290%22%20cy%3D%2210%22%20r%3D%222%22/%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%2255%22%20r%3D%223.5%22/%3E%3Ccircle%20cx%3D%2255%22%20cy%3D%22100%22%20r%3D%222%22/%3E%3Ccircle%20cx%3D%22130%22%20cy%3D%22125%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%22185%22%20cy%3D%22160%22%20r%3D%222%22/%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%22175%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%22105%22%20cy%3D%22185%22%20r%3D%222%22/%3E%3C/svg%3E") 0 0/200px;animation:snow 9s linear infinite}
+@keyframes snow{to{background-position:40px 600px}}
+@media (prefers-reduced-motion:reduce){body.xmas::after{animation:none;display:none}}
+body.xmas .box{border-color:#14532d;box-shadow:-5px 5px 0 #14532d}
+body.xmas h2{color:#fff;background:#14532d;border:3px solid #fff;border-radius:30px;text-align:center;padding:6px 12px}
+/* ملصقات وشاشة البداية */
+.stk{display:inline-block;width:92px;height:102px;border:5px solid #fff;border-radius:46%;outline:3px solid #141414;background:url("data:image/jpeg;base64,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") center/cover;flex:none}
+.strip{display:flex;justify-content:space-around;margin:4px 0 20px}
+.strip .stk:nth-child(1){transform:rotate(-12deg)}.strip .stk:nth-child(2){transform:rotate(7deg)}.strip .stk:nth-child(3){transform:rotate(-4deg)}
+#splash{position:fixed;inset:0;z-index:100;background:#a50f1c;overflow:hidden}
+#splash .stk{position:absolute;width:110px;height:122px}
+#splash button{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:auto;white-space:nowrap;margin:0;padding:16px 34px;font:900 24px Cairo,sans-serif;background:#fff;color:#141414;border:4px solid #141414;border-radius:40px;box-shadow:-5px 5px 0 #14532d}
+</style>
+</head>
+<body>
+<div id="splash"><span class="stk" style="left:3%;top:4%;transform:rotate(-14deg)"></span><span class="stk" style="left:62%;top:2%;transform:rotate(10deg)"></span><span class="stk" style="left:33%;top:14%;transform:rotate(-5deg)"></span><span class="stk" style="left:4%;top:27%;transform:rotate(9deg)"></span><span class="stk" style="left:66%;top:25%;transform:rotate(-11deg)"></span><span class="stk" style="left:30%;top:34%;transform:rotate(6deg)"></span><span class="stk" style="left:3%;top:60%;transform:rotate(-8deg)"></span><span class="stk" style="left:64%;top:59%;transform:rotate(13deg)"></span><span class="stk" style="left:34%;top:66%;transform:rotate(-12deg)"></span><span class="stk" style="left:5%;top:80%;transform:rotate(11deg)"></span><span class="stk" style="left:63%;top:81%;transform:rotate(-7deg)"></span><span class="stk" style="left:34%;top:85%;transform:rotate(5deg)"></span><button type="button" onclick="this.parentElement.remove()">يله نبدي 🔥</button></div>
+
+<main>
+<div class="box"><h1>محمد وعلي</h1><div class="small">نسخة ١٧</div><div id="msg">ديحمّل…</div></div>
+<form id="login" class="box hide">
+<input id="email" type="email" placeholder="الإيميل" autocomplete="username" required>
+<input id="pass" type="password" placeholder="كلمة السر" autocomplete="current-password" required>
+<button class="go">دخول</button>
+</form>
+<div id="who" class="box hide">إنت منو؟<button type="button" data-w="m">محمد</button><button type="button" data-w="a">علي</button></div>
+<div id="app" class="hide">
+<div class="strip" aria-hidden="true"><span class="stk"></span><span class="stk"></span><span class="stk"></span></div>
+<h2>منو قرا أكثر؟</h2>
+<select id="range"><option value="today">اليوم</option><option value="week">هذا الأسبوع</option><option value="all">الكلي</option></select>
+<div class="two">
+<div class="box"><div id="crown-m">&nbsp;</div><img class="face" id="img-m" alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=="><div class="num" id="t-m">0</div><b>محمد</b><select class="mood" id="mood-m" aria-label="مزاج محمد"><option value="">شلون مزاجك اليوم؟</option><option>🔥 اريد اسج</option><option>😄 مرتاح</option><option>😐 عادي</option><option>😴 تعبان</option><option>😤 اريد اسخت</option></select><div id="live-m">&nbsp;</div><div class="small" id="stat-m"></div></div>
+<div class="box"><div id="crown-a">&nbsp;</div><img class="face" id="img-a" alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=="><div class="num" id="t-a">0</div><b>علي</b><select class="mood" id="mood-a" aria-label="مزاج علي"><option value="">شلون مزاجك اليوم؟</option><option>🔥 اريد اسج</option><option>😄 مرتاح</option><option>😐 عادي</option><option>😴 تعبان</option><option>😤 اريد اسخت</option></select><div id="live-a">&nbsp;</div><div class="small" id="stat-a"></div></div>
+</div>
+<div class="box"><b>هسه منو دا يقرا؟</b><div id="now-m"></div><div class="small" id="last-m" style="margin-bottom:6px"></div><div id="now-a"></div><div class="small" id="last-a" style="margin-bottom:6px"></div></div>
+<div class="box" style="text-align:center">
+<div class="ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" fill="none" stroke="#eee" stroke-width="18"/><circle id="arc" cx="100" cy="100" r="88" fill="none" stroke-width="18" stroke-linecap="round" stroke-dasharray="552.9" stroke-dashoffset="552.9" transform="rotate(-90 100 100)"/></svg>
+<div class="in"><div id="clock">00:00:00</div><div class="small" id="ring-text">جاهز؟</div></div></div>
+<button id="toggle" class="go" type="button">ابدأ القراية</button>
+<button id="rest" class="hide" type="button">استراحة</button>
+<select id="subject"></select>
+<button id="add" type="button">+ مادة جديدة</button>
+</div>
+<div class="box hide" id="coach"><b>🧠 مدرّبك</b>
+<div id="coach-now" style="font-weight:900;margin-top:6px"></div>
+<div id="coach-list"></div>
+<div class="small" id="coach-note" style="margin-top:8px"></div></div>
+<details class="box"><summary>🎲 أدوات التركيز</summary>
+<button type="button" id="dice">🎲 شنو أقرا هسه؟</button><div id="dice-out" class="big"></div>
+<button type="button" id="focus-open">🌑 شاشة تركيز سودة</button>
+<button type="button" id="pomo">🍅 بومودورو ٢٥/٥</button><div id="pomo-out" class="big"></div>
+<button type="button" id="breathe">🫁 تنفس دقيقة</button><div id="breathe-out" class="big"></div>
+<button type="button" id="poke" class="go">📣 نكّز صاحبك</button><div id="poke-out" class="small"></div>
+<details class="item"><summary>🔔 ربط إشعارات الموبايل (تيليگرام)</summary>
+<div id="tg-status" class="small"></div>
+<input id="tg-token" type="password" placeholder="توكن البوت (مرة وحدة، واحد منكم)" autocomplete="off"><button type="button" id="tg-save">احفظ البوت</button>
+<a id="tg-open" class="hide" target="_blank" rel="noopener">١. افتح البوت واضغط Start</a>
+<button type="button" id="tg-link" class="hide">٢. تأكيد الربط</button></details>
+<input id="bet" placeholder="رهان الأسبوع: الخسران شيسوي؟" maxlength="200"><button type="button" id="bet-save">ثبّت الرهان</button><div id="bet-out"></div>
+<input id="park" placeholder="فكرة تشتتك؟ اكتبها وكمّل قراية" maxlength="200"><button type="button" id="park-add">خزّنها لبعدين</button><div id="park-list"></div>
+</details>
+<details class="box"><summary>⭐ شلون أحصل XP؟</summary>
+<div class="item">📖 كل دقيقة قراية = ١ XP</div>
+<div class="item">🔥 قريت البارحة واليوم = ٢٥ XP زيادة</div>
+<div class="item">💪 وصلت ساعتين بيوم = ٥٠ XP زيادة</div>
+<div class="item">⬆️ المستوى ٢ يحتاج ٢٠٠ XP، وكل مستوى بعده يزيد ١٠٠ على اللي قبله</div>
+<div class="item">🏷️ الألقاب: ١ مبتدئ · ٣ مجتهد · ٦ قوي · ١٠ محترف · ١٥ أسطورة</div>
+<div class="small item">مثل باقي الموقع، المادة ما تنحسب إلا إذا وصلت ربع ساعة باليوم.</div></details>
+<div class="box" id="duel"></div>
+<div class="box"><div>كم ساعة تريد تدرس اليوم؟</div>
+<select id="goal"></select>
+<div class="small" id="goal-text-m"></div><div class="bar"><div id="goal-m"></div></div>
+<div class="small" id="goal-text-a"></div><div class="bar"><div id="goal-a"></div></div>
+<div id="champ" style="margin-top:8px"></div></div>
+<div class="box">عد تنازلي للامتحان<div class="num" id="left">—</div><input id="exam" type="date"></div>
+<div class="box">آخر جلساتك<div id="log"></div></div>
+<div id="report"></div>
+<div class="strip" aria-hidden="true"><span class="stk"></span><span class="stk"></span><span class="stk"></span></div>
+<h2>كل مادة شكد اليوم؟</h2>
+<div class="box" id="subjects"></div>
+<div class="box"><b>📅 جدول القراية</b>
+<select id="hist-who"><option value="m">جدول محمد</option><option value="a">جدول علي</option></select>
+<div class="three"><button type="button" data-ago="0">اليوم</button><button type="button" data-ago="1">البارحة</button><button type="button" data-ago="7">قبل أسبوع</button></div>
+<input id="hist-date" type="date">
+<div id="hist-title" style="margin-top:8px"></div>
+<table><thead><tr><th>المادة</th><th>من</th><th>إلى</th><th>المدة</th></tr></thead><tbody id="hist-rows"></tbody></table>
+<div id="hist-sum" style="margin-top:8px"></div></div>
+<div class="box">لون الموقع<select id="theme"><option value="#f7901e">برتقالي</option><option value="xmas">🎄 كرسمس</option><option value="#4cc3ff">أزرق</option><option value="#5ed88a">أخضر</option><option value="#ff8fc7">وردي</option><option value="#b9a1ff">بنفسجي</option><option value="#ff6b6b">أحمر</option><option value="#ffd43b">أصفر</option><option value="#2ed9c3">فيروزي</option><option value="#a9e34b">ليموني</option><option value="#d4a373">بني فاتح</option><option value="#adb5bd">رمادي</option><option value="#ffb4a2">مشمشي</option></select></div>
+<div class="box">صورتك<input id="photo" type="file" accept="image/*"></div>
+<div class="strip" aria-hidden="true"><span class="stk"></span><span class="stk"></span><span class="stk"></span></div>
+<h2>أيامي</h2>
+<div class="box"><select id="cal-who"><option value="m">تقويم محمد</option><option value="a">تقويم علي</option></select>
+<div class="row" style="align-items:center"><button class="nav" id="cal-prev" type="button">السابق</button><b id="cal-title"></b><button class="nav" id="cal-next" type="button">التالي</button></div>
+<div class="cal" id="cal"></div><div id="cal-sum" style="text-align:center"></div>
+<div class="small">🟩 قريت نص هدفك أو أكثر · 🟥 ما قريت أو تكاسلت</div></div>
+</div>
+<button id="out" class="hide" type="button">تسجيل خروج</button>
+<div class="strip" aria-hidden="true"><span class="stk"></span><span class="stk"></span><span class="stk"></span></div>
+</main>
+<div id="dark" class="hide"><div id="dark-clock">00:00:00</div><div id="dark-sub"></div><button type="button" id="dark-close">رجوع</button></div>
+<button id="toast" class="hide" type="button" aria-live="polite"></button>
+<button id="chat-open" class="hide" type="button">💬</button>
+<div id="chat" class="box hide">
+<b>دردشة محمد وعلي</b>
+<div id="chat-list"></div>
+<div id="chat-quick"><button type="button">🔥</button><button type="button">👏</button><button type="button">💪</button><button type="button">☕</button><button type="button">📚</button></div>
+<form id="chat-form"><button type="button" id="sticker-btn" aria-label="ملصقات">😀</button><input id="chat-text" placeholder="اكتب رسالة…" maxlength="500" autocomplete="off"><button class="go">إرسال</button></form>
+<div id="stickers" class="hide"></div>
+</div>
+<script type="module">
+const firebaseConfig = {
+  apiKey: "AIzaSyAIkHsymk4TquZe24RO5MZt9f4Xt0Ooe4k",
+  authDomain: "mohammed-ali-b87cf.firebaseapp.com",
+  projectId: "mohammed-ali-b87cf",
+  storageBucket: "mohammed-ali-b87cf.firebasestorage.app",
+  messagingSenderId: "160281252859",
+  appId: "1:160281252859:web:8c698dc62cb9058251715e"
+};
+const $ = id => document.getElementById(id);
+const IDS = ["m","a"];
+const NAME = {m:"محمد", a:"علي"};
+const COLOR = {m:"var(--bg,#f7901e)", a:"var(--bg,#f7901e)"};
+const STRIPES = "repeating-linear-gradient(45deg, var(--bg,#f7901e) 0 6px, #fff 6px 10px)";
+const DUEL = {me:"#0057ff", other:"#ff0000"}; // تحدي اليوم: أنا أزرق والآخر أحمر
+const MAX = 6 * 3600; // أقصى مدة للجلسة الوحدة
+const STICKERS = {
+  "1f602":"😂", "1f923":"🤣", "1f60d":"😍", "1f970":"🥰", "1f60e":"😎",
+  "1f62d":"😭", "1f621":"😡", "1f634":"😴", "1f914":"🤔", "1f92f":"🤯",
+  "1f631":"😱", "1f973":"🥳", "1f913":"🤓", "1fae1":"🫡", "1f921":"🤡",
+  "1f480":"💀", "1f525":"🔥", "2764_fe0f":"❤️", "1f44d":"👍", "1f44e":"👎",
+  "1f44f":"👏", "1f4aa":"💪", "1f64f":"🙏", "1f389":"🎉", "1f4af":"💯"
+};
+let players = {}, sessions = {m:[], a:[]}, list = [], mine = null, messages = [];
+const show = (id, on) => $(id).classList.toggle("hide", !on);
+const fail = e => { $("msg").textContent = "صار خطأ: " + (e.code || e.message); };
+const clock = s => [s/3600, s%3600/60, s%60].map(n => String(Math.floor(n)).padStart(2,"0")).join(":");
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+const timerOf = w => { const t = players[w]?.timer; return t && (typeof t.start === "number" || typeof t.acc === "number") ? t : null; };
+const running = () => mine ? timerOf(mine) : null;
+const elapsed = t => t ? Math.min(MAX, Math.max(0, Math.floor(((t.acc || 0) + (t.start ? Date.now() - t.start : 0)) / 1000))) : 0;
+const day = ms => { const d = new Date(ms); d.setHours(0,0,0,0); return d.getTime(); };
+const prevDay = ms => { const d = new Date(ms); d.setDate(d.getDate() - 1); return d.getTime(); };
+const hm = ms => new Date(ms).toLocaleTimeString("ar-IQ", {hour:"numeric", minute:"2-digit"});
+const when = ms => { const d = day(ms), t = day(Date.now()); return d === t ? "اليوم" : d === prevDay(t) ? "أمس" : new Date(ms).toLocaleDateString("ar-IQ", {day:"numeric", month:"numeric"}); };
+// فترات القراية وحدها، والاستراحة تبين بيناتهن (استراحة أقل من دقيقة ما تنحسب فاصل)
+const joinParts = parts => parts.reduce((out,q) => {
+  const last = out[out.length-1];
+  if (last && q.s - last.e < 60000) last.e = q.e; else out.push({s:q.s, e:q.e});
+  return out;
+}, []);
+const readRanges = parts => joinParts(parts).map(q => `من ${hm(q.s)} إلى ${hm(q.e)}`).join(" ☕ استراحة ☕ ");
+const timeRange = x => {
+  const parts = partsOf(x), end = parts[parts.length-1].e;
+  const stopped = x.parts?.length && (x.secs || 0) < MAX && x.at - end >= 60000;
+  return `${when(x.at)} ${readRanges(parts)}` + (stopped ? ` · ☕ وكفت للاستراحة ${hm(end)}` : "");
+};
+const MIN_SUBJECT = 15 * 60; // المادة ما تنحسب إلا إذا مجموعها باليوم ربع ساعة
+const nextDay = ms => { const d = new Date(ms); d.setDate(d.getDate() + 1); return d.getTime(); };
+// فترات القراية الفعلية لجلسة محفوظة
+const partsOf = x => {
+  if (x.parts?.length) return x.parts;
+  const from = x.from || x.at - x.secs*1000;
+  return [{s:from, e:(x.secs || 0) >= MAX ? from + MAX*1000 : x.at}];
+};
+// فترات الجلسة الشغالة
+const liveParts = t => {
+  const now = Date.now();
+  const old = t.parts ? [...t.parts] : t.acc ? [{s:t.began || now - t.acc, e:(t.began || now - t.acc) + t.acc}] : [];
+  if (t.start) old.push({s:t.start, e:now});
+  return old;
+};
+// ما نحسب أكثر من الحد الأقصى للجلسة
+const capParts = parts => {
+  let left = MAX*1000;
+  return parts.map(q => { const len = Math.min(left, Math.max(0, q.e - q.s)); left -= len; return {s:q.s, e:q.s + len}; }).filter(q => q.e > q.s);
+};
+// تقسيم الجلسة على الأيام (كل يوم ياخذ وقته)
+function split(subject, secs, parts, open) {
+  const byDay = new Map();
+  let all = 0;
+  parts.forEach(q => {
+    for (let a = q.s; a < q.e;) {
+      const d = day(a), b = Math.min(q.e, nextDay(d));
+      const r = byDay.get(d) || {day:d, len:0, from:a, to:b};
+      r.len += b - a; r.to = b; (r.parts ||= []).push({s:a, e:b}); byDay.set(d, r); all += b - a; a = b;
+    }
+  });
+  if (!all) return [];
+  // التقريب على المجموع التراكمي حتى ما تضيع ولا ثانية
+  let seen = 0, given = 0;
+  const rows = [...byDay.values()].sort((x,y) => x.day - y.day);
+  return rows.map((r,i) => {
+    seen += r.len;
+    const upto = Math.round(secs * seen / all), part = upto - given;
+    given = upto;
+    return {subject, day:r.day, secs:part, from:r.from, to:open && i === rows.length-1 ? null : r.to, parts:r.parts};
+  });
+}
+function pieces(w) {
+  const out = sessions[w].flatMap(x => split(x.subject, x.secs || 0, partsOf(x), false));
+  const t = timerOf(w);
+  if (t) out.push(...split(t.subject, elapsed(t), capParts(liveParts(t)), true));
+  return out;
+}
+// يشيل المواد اللي ما وصلت ربع ساعة بذاك اليوم
+function counted(items) {
+  const sums = {};
+  items.forEach(x => { const k = x.day + "|" + x.subject; sums[k] = (sums[k] || 0) + x.secs; });
+  return items.filter(x => sums[x.day + "|" + x.subject] >= MIN_SUBJECT);
+}
+const visible = w => {
+  const keys = new Set(counted(pieces(w)).map(x => x.day + "|" + x.subject));
+  return sessions[w].filter(x => split(x.subject, x.secs || 0, partsOf(x), false).some(p => keys.has(p.day + "|" + p.subject)));
+};
+const between = (w, from, to) => counted(pieces(w)).filter(x => x.day >= from && x.day < to).reduce((a,x) => a + x.secs, 0);
+function since() {
+  const r = $("range").value;
+  if (r === "all") return 0;
+  const d = new Date(); d.setHours(0,0,0,0);
+  if (r === "week") d.setDate(d.getDate() - d.getDay());
+  return d.getTime();
+}
+let removeSession = () => {}, save = () => {};
+let calShift = 0;
+let histDay = null; // فارغ يعني اليوم
+// جلسات يوم معين ويا الجلسة الشغالة
+function dayList(w, date) {
+  return pieces(w).filter(x => x.day === date).sort((x,y) => x.from - y.from);
+}
+const total = items => items.reduce((a,x) => a + x.secs, 0);
+function splitBar(m, a, colorM = COLOR.m, colorA = STRIPES) {
+  const bar = el("div", "", "bar");
+  [[m,colorM],[a,colorA]].forEach(([v,c]) => {
+    const part = el("div"); part.style.background = c;
+    part.style.width = (m+a ? v/(m+a)*100 : 0) + "%";
+    bar.append(part);
+  });
+  return bar;
+}
+const iso = ms => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+function drawHistory() {
+  if (!mine) return;
+  const w = $("hist-who").value, date = histDay ?? day(Date.now());
+  $("hist-date").max = iso(Date.now());
+  if (document.activeElement !== $("hist-date")) $("hist-date").value = iso(date);
+  $("hist-title").textContent = new Date(date).toLocaleDateString("ar-IQ", {weekday:"long", day:"numeric", month:"long", year:"numeric"});
+  const items = counted(dayList(w, date));
+  const time = ms => hm(ms);
+  $("hist-rows").replaceChildren(...items.map(x => {
+    const row = el("tr");
+    const cell = el("td", x.subject), p = joinParts(x.parts);
+    if (p.length > 1) cell.append(el("div", p.slice(1).map((q,i) => `☕ ${hm(p[i].e)}–${hm(q.s)}`).join("\n"), "small"));
+    row.append(cell, el("td", time(x.from)), el("td", x.to ? time(x.to) : "بعده يقرا"), el("td", clock(x.secs)));
+    return row;
+  }));
+  if (!items.length) {
+    const row = el("tr"), cell = el("td", "ماكو قراية بهذا اليوم");
+    cell.colSpan = 4; row.append(cell); $("hist-rows").append(row);
+  }
+  const subs = [...new Set(items.map(x => x.subject))];
+  $("hist-sum").replaceChildren(
+    el("div", "المجموع: " + clock(total(items))),
+    ...subs.map(sub => el("div", `📘 ${sub}: ${clock(total(items.filter(x => x.subject === sub)))}`, "small"))
+  );
+}
+function report() {
+  if (!mine) return;
+  const today = day(Date.now());
+  const data = {m:dayList("m", today), a:dayList("a", today)};
+  const ok = {m:counted(data.m), a:counted(data.a)};
+  const m = total(ok.m), a = total(ok.a);
+  // تحدي اليوم
+  const colorOf = w => w === mine ? DUEL.me : DUEL.other;
+  const mark = w => w === mine ? "🟦" : "🟥";
+  const names = el("div", "", "row");
+  names.append(el("span", `${mark("m")} محمد ${clock(m)}`), el("span", `${mark("a")} علي ${clock(a)}`));
+  $("duel").replaceChildren(
+    el("b", "⚔️ تحدي اليوم"), names, splitBar(m, a, colorOf("m"), colorOf("a")),
+    el("div", m === a ? "🤝 متعادلين" : `👑 ${NAME[m > a ? "m" : "a"]} متقدم بـ ${clock(Math.abs(m-a))}`)
+  );
+  // كل مادة شكد اليوم
+  const subs = [...new Set([...ok.m, ...ok.a].map(x => x.subject))];
+  $("subjects").replaceChildren(...subs.map(sub => {
+    const sm = total(ok.m.filter(x => x.subject === sub)), sa = total(ok.a.filter(x => x.subject === sub));
+    const box = el("div"), row = el("div", "", "row");
+    box.style.padding = "6px 0";
+    row.append(el("span", "محمد: " + clock(sm)), el("span", "علي: " + clock(sa)));
+    box.append(el("div", sub), row, splitBar(sm, sa));
+    return box;
+  }));
+  if (!subs.length) $("subjects").append(el("div", "ماكو قراية اليوم بعد"));
+  // قسم محمد وقسم علي
+  $("report").replaceChildren(...IDS.map(w => {
+    const box = el("div", "", "box");
+    box.style.borderTop = "12px solid " + COLOR[w];
+    box.append(el("b", "📋 تقرير " + NAME[w] + " اليوم"), el("div", "المجموع: " + clock(total(ok[w]))));
+    if (!ok[w].length) box.append(el("div", "ما قرا شي اليوم بعد", "small"));
+    ok[w].forEach(x => {
+      const item = el("div", "", "item");
+      item.append(
+        el("div", `📘 ${x.subject} · ${clock(x.secs)}`),
+        el("div", readRanges(x.parts) + (x.to ? "" : " · بعده ما خلص"), "small")
+      );
+      box.append(item);
+    });
+    const last = el("details", "", "item");
+    last.id = "last-list-" + w;
+    last.open = $(last.id)?.open ?? false;
+    last.append(el("summary", "آخر جلسات " + NAME[w]));
+    visible(w).sort((x,y) => y.at - x.at).slice(0,5).forEach(x => {
+      const row = el("div", "", "item");
+      row.append(el("div", `${x.subject} · ${clock(x.secs)}`), el("div", timeRange(x), "small"));
+      last.append(row);
+    });
+    box.append(last);
+    return box;
+  }));
+  drawHistory();
+}
+function extras() {
+  const who = $("cal-who").value, goal = (players[who]?.goal || 4) * 3600;
+  const today = day(Date.now()), first = new Date(today); first.setDate(1); first.setMonth(first.getMonth() + calShift);
+  const mineDays = pieces(who).map(x => x.day);
+  const begin = mineDays.length ? Math.min(...mineDays) : today;
+  const next = d => { const n = new Date(d); n.setDate(n.getDate()+1); return n.getTime(); };
+  $("cal-title").textContent = first.toLocaleDateString("ar-IQ", {month:"long", year:"numeric"});
+  $("cal-next").disabled = calShift >= 0;
+  const cells = ["ح","ن","ث","ر","خ","ج","س"].map(t => el("div", t));
+  for (let k = 0; k < first.getDay(); k++) cells.push(el("div"));
+  let green = 0, red = 0;
+  for (const d = new Date(first); d.getMonth() === first.getMonth(); d.setDate(d.getDate()+1)) {
+    const t = d.getTime(), got = between(who, t, next(t));
+    const c = el("div", String(d.getDate()));
+    let col = "#eee";
+    if (t >= begin && t <= today) {
+      if (got >= goal/2) { col = "#3ccf6e"; green++; }
+      else if (t < today) { col = "#ff5a5a"; red++; }
+    }
+    c.style.background = col; if (t === today) c.style.border = "3px solid #141414";
+    cells.push(c);
+  }
+  $("cal").replaceChildren(...cells);
+  $("cal-sum").textContent = `أيام خضرا: ${green} · أيام حمرا: ${red}`;
+}
+// المستويات: XP ينحسب من كل الجلسات المحفوظة
+const TITLES = [[15,"👑 أسطورة"],[10,"🏅 محترف"],[6,"💪 قوي"],[3,"📘 مجتهد"],[1,"🌱 مبتدئ"]];
+function xpOf(w) {
+  const byDay = new Map();
+  counted(pieces(w)).forEach(x => byDay.set(x.day, (byDay.get(x.day) || 0) + x.secs));
+  let xp = 0;
+  byDay.forEach((secs, d) => { xp += Math.floor(secs/60) + (byDay.has(prevDay(d)) ? 25 : 0) + (secs >= 7200 ? 50 : 0); });
+  return xp;
+}
+// آخر دخول للموقع (حتى لو ما قرا)
+const lastSeen = at => !at ? "👀 ماكو دخول مسجل" : Date.now() - at < 150000 ? "🟢 فاتح الموقع هسه" : `👀 آخر دخول: ${when(at)} ${hm(at)}`;
+let pingAt = 0;
+function ping(force) {
+  if (!mine || (!force && Date.now() - pingAt < 50000)) return;
+  pingAt = Date.now();
+  save({seen: pingAt});
+}
+setInterval(() => { if (document.visibilityState === "visible") ping(); render(); }, 60000);
+document.addEventListener("visibilitychange", () => ping(true));
+function showLevel(w, streak) {
+  let left = xpOf(w), level = 1, need = 200;
+  const xp = left;
+  while (left >= need) { left -= need; level++; need += 100; }
+  const bar = el("div", "", "xpbar"), fill = el("div");
+  fill.style.width = left/need*100 + "%"; bar.append(fill);
+  $("stat-"+w).replaceChildren(
+    el("div", `${TITLES.find(t => level >= t[0])[1]} · مستوى ${level}`),
+    bar,
+    el("div", `${xp} XP · باقي ${need - left} للمستوى ${level+1}`),
+    el("div", `🔥 ${streak} يوم`),
+    el("div", lastSeen(players[w]?.seen))
+  );
+}
+// المدرّب: يحلل جلساتي أنا بس (آخر ١٤ يوم) ويكول وين الضعف
+const BANDS = [["الصبح",5,12],["الظهر والعصر",12,17],["المغرب",17,21],["الليل",21,29]];
+const span = s => s < 3600 ? `${Math.floor(s/60)} دقيقة` : `${Math.floor(s/3600)} ساعة` + (s%3600 >= 60 ? ` و${Math.floor(s%3600/60)} دقيقة` : "");
+const nDays = n => n === 1 ? "يوم واحد" : n === 2 ? "يومين" : n <= 10 ? `${n} أيام` : `${n} يوم`;
+function coach() {
+  if (!mine) return;
+  show("coach", true);
+  const today = day(Date.now());
+  const items = counted(pieces(mine));
+  const past = items.filter(x => x.day < today);
+  const tips = [];
+  const first = past.length ? Math.min(...past.map(x => x.day)) : today;
+  const days = [];
+  for (let d = prevDay(today); d >= first && days.length < 14; d = prevDay(d))
+    days.push({d, secs: total(past.filter(x => x.day === d))});
+
+  // تنبيه اليوم
+  const starts = days.filter(x => x.secs).map(x => {
+    const t = new Date(Math.min(...past.filter(p => p.day === x.d).map(p => p.from)));
+    return t.getHours()*60 + t.getMinutes();
+  }).sort((a,b) => a - b);
+  const usual = starts.length >= 3 ? starts[Math.floor(starts.length/2)] : null;
+  const nowMin = new Date().getHours()*60 + new Date().getMinutes();
+  const done = total(items.filter(x => x.day === today));
+  let now = "";
+  if (!running() && !done && usual !== null && nowMin > usual + 30)
+    now = `⚠️ عادةً تبدي حوالي ${hm(new Date().setHours(0, usual, 0, 0))} واليوم بعدك ما بديت. ابدي بربع ساعة بس.`;
+  else if (!running() && !done && days.length && !days[0].secs)
+    now = "⚠️ البارحة ما قريت، لا تخليها يومين ورا بعض.";
+  $("coach-now").textContent = now;
+
+  if (days.length >= 3) {
+    const zero = days.filter(x => !x.secs).length;
+    tips.push(zero ? `📅 من آخر ${days.length} يوم، أكو ${nDays(zero)} ما قريت بيها.` : `🔥 آخر ${days.length} يوم ولا يوم ضيّعت.`);
+
+    const avg = total(days) / days.length;
+    if (days.length >= 7 && avg) {
+      const byName = new Map();
+      days.forEach(x => { const n = new Date(x.d).toLocaleDateString("ar-IQ", {weekday:"long"}); byName.set(n, [...(byName.get(n) || []), x.secs]); });
+      const [name, v] = [...byName].map(([n,a]) => [n, a.reduce((p,c) => p + c, 0) / a.length]).sort((a,b) => a[1] - b[1])[0];
+      if (v < avg * 0.6) tips.push(`📉 أضعف يوم عندك ${name} (معدلك بيه ${span(v)}). خططله من قبل.`);
+    }
+
+    // أوقات اليوم
+    const bands = BANDS.map(() => 0);
+    visible(mine).forEach(x => partsOf(x).forEach(q => {
+      for (let a = Math.max(q.s, days[days.length-1].d); a < Math.min(q.e, today);) {
+        const next = new Date(a); next.setHours(next.getHours() + 1, 0, 0, 0);
+        const b = Math.min(q.e, next.getTime()), h = new Date(a).getHours(), hh = h < 5 ? h + 24 : h;
+        bands[BANDS.findIndex(z => hh >= z[1] && hh < z[2])] += (b - a) / 1000;
+        a = b;
+      }
+    }));
+    const all = bands.reduce((a,b) => a + b, 0);
+    if (all) {
+      const best = bands.indexOf(Math.max(...bands)), worst = bands.indexOf(Math.min(...bands));
+      const pct = i => Math.round(bands[i]/all*100);
+      tips.push(`⏰ أقوى وقتك ${BANDS[best][0]} (${pct(best)}٪)، ${bands[worst] ? `وأضعف وقت ${BANDS[worst][0]} (${pct(worst)}٪)` : `و${BANDS[worst][0]} ما تقرا بيه أبد`}. خلي المادة الصعبة ${BANDS[best][0]}.`);
+    }
+
+    // هذا الأسبوع مقابل اللي قبله
+    if (days.length >= 14) {
+      const a = total(days.slice(0,7)), b = total(days.slice(7));
+      if (b && a < b * 0.8) tips.push(`🐢 نزلت: آخر ٧ أيام ${span(a)}، واللي قبلها ${span(b)}.`);
+      else if (b && a > b * 1.2) tips.push(`🚀 صعدت: آخر ٧ أيام ${span(a)}، واللي قبلها ${span(b)}.`);
+    }
+  }
+
+  // مادة مهملة
+  const last = {};
+  items.forEach(x => { last[x.subject] = Math.max(last[x.subject] || 0, x.day); });
+  const old = Object.entries(last).filter(([s]) => !list.length || list.includes(s))
+    .map(([s,d]) => [s, Math.round((today - d) / 86400000)]).filter(x => x[1] >= 3).sort((a,b) => b[1] - a[1])[0];
+  if (old) tips.push(`📚 ${old[0]} صارلك ${nDays(old[1])} ما فاتحها.`);
+
+  // متى تاخذ أول استراحة
+  const breaks = visible(mine).filter(x => x.at >= today - 14*86400000 && x.parts?.length > 1);
+  if (breaks.length >= 3) {
+    const before = breaks.reduce((a,x) => a + (x.parts[0].e - x.parts[0].s) / 1000, 0) / breaks.length;
+    tips.push(`😮‍💨 غالباً تاخذ أول استراحة بعد ${span(before)}. جرّب تصمد ٥ دقايق زيادة.`);
+  }
+
+  $("coach-list").replaceChildren(...tips.map(t => el("div", t, "item")));
+  $("coach-note").textContent = days.length < 3 ? "بعدني أتعرّف عليك. بعد كم يوم قراية أكدر أكلك وين ضعفك." : "";
+}
+setInterval(coach, 60000);
+function render() {
+  if (!mine) return;
+  const subs = [...new Set([...list, ...IDS.flatMap(w => sessions[w].map(s => s.subject))])].filter(Boolean);
+  const chosen = running()?.subject || $("subject").value || subs[0];
+  $("subject").replaceChildren(...subs.map(s => { const o = el("option", s); o.value = s; return o; }));
+  if (chosen) $("subject").value = chosen;
+  extras();
+  report();
+  tools();
+  coach();
+  $("log").replaceChildren(...visible(mine).sort((x,y) => y.at - x.at).slice(0,5).map(x => {
+    const row = el("div", "", "row");
+    const del = el("button", "مسح"); del.style.width = "auto"; del.style.padding = "0 12px";
+    del.onclick = () => removeSession(x.id);
+    const info = el("div"); info.append(el("div", `${x.subject} · ${clock(x.secs)}`), el("div", timeRange(x), "small"));
+    row.append(info, del);
+    return row;
+  }));
+  $("toggle").textContent = running() ? "وقّف واحفظ" : "ابدأ القراية";
+  $("subject").disabled = !!running();
+  $("goal").value = players[mine]?.goal || 4;
+  show("rest", !!running());
+  $("rest").textContent = running()?.start ? "استراحة" : "كمّل القراية";
+  tick();
+}
+function tick() {
+  if (!mine) return;
+  const rt = running();
+  $("clock").textContent = clock(elapsed(rt));
+  $("arc").style.strokeDashoffset = 552.9 * (1 - (rt ? Math.min(1, elapsed(rt)/3600) : 0));
+  $("ring-text").textContent = !rt ? "جاهز؟" : rt.start ? rt.subject : "استراحة";
+  IDS.forEach(w => { const m = players[w]?.mood; $("mood-"+w).value = m && m.day === day(Date.now()) ? m.v : ""; $("mood-"+w).disabled = w !== mine; });
+  const today = day(Date.now()), from = since();
+  const w0 = new Date(today); w0.setDate(w0.getDate() - w0.getDay());
+  const l0 = new Date(w0); l0.setDate(l0.getDate() - 7);
+  const totals = {};
+  IDS.forEach(w => totals[w] = between(w, from, Infinity));
+  IDS.forEach(w => {
+    const other = w === "m" ? "a" : "m", t = timerOf(w);
+    $("t-"+w).textContent = clock(totals[w]);
+    $("crown-"+w).textContent = totals[w] > totals[other] ? "👑 المتصدر" : "\u00a0";
+    $("live-"+w).textContent = t ? (t.start ? "📖 دا يقرا" : "☕ استراحة") : "\u00a0";
+    const days = new Set(counted(pieces(w)).map(x => x.day));
+    let d = days.has(today) ? today : prevDay(today), streak = 0;
+    while (days.has(d)) { streak++; d = prevDay(d); }
+    showLevel(w, streak);
+    $("now-"+w).textContent = !t ? `⚪ ${NAME[w]} ما دا يقرا` : t.start ? `🟢 ${NAME[w]} دا يقرا ${t.subject} · ${clock(elapsed(t))}` : `☕ ${NAME[w]} باستراحة من ${t.subject} · ${clock(elapsed(t))}`;
+    const lx = visible(w).reduce((b,x) => !b || x.at > b.at ? x : b, null);
+    $("last-"+w).textContent = lx ? `آخر جلسة: ${lx.subject} · ${clock(lx.secs)} · ${timeRange(lx)}` : "ماكو جلسات بعد";
+    const got = between(w, today, Infinity);
+    const goal = players[w]?.goal || 4;
+    $("goal-text-"+w).textContent = `${NAME[w]}: ${clock(got)} من ${goal} ساعة` + (got >= goal*3600 ? " ✅" : "");
+    $("goal-"+w).style.width = Math.min(100, got / (goal*3600) * 100) + "%";
+  });
+  const last = IDS.map(w => between(w, l0.getTime(), w0.getTime()));
+  $("champ").textContent = "🏆 بطل الأسبوع الماضي: " + (last[0] === last[1] ? "ماكو بعد" : NAME[IDS[last[0] > last[1] ? 0 : 1]]);
+}
+// الملصقات
+function stickerImg(code) {
+  const img = el("img");
+  img.alt = STICKERS[code];
+  img.loading = "lazy";
+  img.onerror = () => img.replaceWith(el("span", STICKERS[code], "big-emoji"));
+  img.src = `https://fonts.gstatic.com/s/e/notoemoji/latest/${code}/512.webp`;
+  return img;
+}
+// إشعار داخل الموقع لمن يوصلني شي من صاحبي
+let toastTimer = 0;
+const readAt = () => { try { return +localStorage.getItem("chat-read-" + mine) || 0; } catch { return 0; } };
+const markRead = () => { try { localStorage.setItem("chat-read-" + mine, messages[messages.length-1]?.at || 0); } catch {} };
+function toast(fresh) {
+  const x = fresh[fresh.length-1];
+  const what = x.sticker ? "دزلك ملصق" : x.text;
+  $("toast").textContent = `🔔 ${NAME[x.w]} دز رسالة${fresh.length > 1 ? ` (${fresh.length} جديدة)` : ""}\n${what}`;
+  show("toast", true);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => show("toast", false), 8000);
+  ding();
+}
+function drawChat() {
+  $("chat-list").replaceChildren(...messages.map(x => {
+    const info = `${NAME[x.w]} · ${when(x.at)} ${hm(x.at)}`;
+    const mineClass = x.w === mine ? " me" : "";
+    if (!STICKERS[x.sticker]) return el("div", `${info}\n${x.text}`, "bubble" + mineClass);
+    const box = el("div", "", "bubble sticker" + mineClass);
+    box.append(stickerImg(x.sticker), el("div", info, "small"));
+    return box;
+  }));
+  $("chat-list").scrollTop = $("chat-list").scrollHeight;
+}
+setInterval(tick, 1000);
+setInterval(report, 5000);
+$("range").value = "today";
+$("range").onchange = render;
+$("hist-who").onchange = drawHistory;
+$("hist-date").onchange = () => {
+  const v = $("hist-date").value;
+  const picked = v ? new Date(v + "T00:00").getTime() : null;
+  histDay = picked !== null && picked < day(Date.now()) ? picked : null;
+  drawHistory();
+};
+document.querySelectorAll("[data-ago]").forEach(b => b.onclick = () => {
+  const ago = Number(b.dataset.ago), d = new Date(day(Date.now()));
+  d.setDate(d.getDate() - ago);
+  histDay = ago ? d.getTime() : null;
+  drawHistory();
+});
+const setTheme = c => { document.body?.classList.toggle("xmas", c === "xmas"); document.body?.style.setProperty("--bg", c === "xmas" ? "#ff6b6b" : c); $("theme").value = c; };
+// الكرسمس هو البداية؛ مفتاح جديد حتى اللون القديم المحفوظ ما يغطي عليه
+let savedTheme = null;
+try { savedTheme = localStorage.getItem("theme2"); } catch {}
+setTheme(savedTheme || "xmas");
+$("theme").onchange = () => { setTheme($("theme").value); try { localStorage.setItem("theme2", $("theme").value); } catch {} };
+$("goal").replaceChildren(...Array.from({length:12}, (_,i) => { const o = el("option", (i+1) + " ساعة"); o.value = i+1; return o; }));
+// أدوات التركيز
+let pomoStart = 0, pomoPhase = "", breatheStart = 0, sound = null;
+function ding() {
+  navigator.vibrate?.(400);
+  if (!sound) return;
+  const o = sound.createOscillator(); o.connect(sound.destination); o.frequency.value = 880; o.start(); o.stop(sound.currentTime + 0.6);
+}
+function tools() {
+  if (!mine) return;
+  const bet = IDS.map(w => players[w]?.bet).filter(Boolean).sort((x,y) => y.at - x.at)[0];
+  $("bet-out").textContent = bet ? "🤝 الرهان: " + bet.v : "";
+  const parked = players[mine]?.parked || [];
+  $("park-list").replaceChildren(...parked.map((text,i) => {
+    const row = el("div", "", "line"), del = el("button", "مسح");
+    del.type = "button"; del.onclick = () => save({parked: parked.filter((_,k) => k !== i)});
+    row.append(el("span", text), del);
+    return row;
+  }));
+}
+function toolsTick() {
+  if (!mine) return;
+  const t = running();
+  $("dark-clock").textContent = clock(elapsed(t));
+  $("dark-sub").textContent = t ? (t.start ? t.subject : "استراحة") : "شغّل المؤقت أول";
+  if (pomoStart) {
+    const s = Math.floor((Date.now() - pomoStart)/1000) % 1800, phase = s < 1500 ? "w" : "r";
+    if (pomoPhase && phase !== pomoPhase) ding();
+    pomoPhase = phase;
+    $("pomo-out").textContent = (phase === "w" ? "ركّز " : "استرح ") + clock((phase === "w" ? 1500 : 1800) - s).slice(3);
+  }
+  if (breatheStart) {
+    const s = Math.floor((Date.now() - breatheStart)/1000);
+    $("breathe-out").textContent = s >= 60 ? "👌 خلصت" : ["اسحب نفس","اثبت","طلّع النفس","اثبت"][Math.floor(s/4)%4] + " " + (4 - s%4);
+    if (s >= 60) breatheStart = 0;
+  }
+}
+setInterval(toolsTick, 500);
+const take = id => { const v = $(id).value.trim(); $(id).value = ""; return v; };
+$("bet-save").onclick = () => { const v = take("bet"); if (v) save({bet:{v, at:Date.now()}}); };
+$("park-add").onclick = () => { const v = take("park"); if (v) save({parked: [...(players[mine]?.parked || []), v]}); };
+$("dice").onclick = () => {
+  const subs = [...$("subject").options].map(o => o.value); if (!subs.length) return;
+  const items = counted(pieces(mine));
+  const got = name => items.filter(x => x.subject === name).reduce((a,x) => a + x.secs, 0);
+  const low = [...subs].sort((a,b) => got(a) - got(b)).slice(0,3), pick = low[Math.floor(Math.random()*low.length)];
+  let n = 0;
+  const spin = setInterval(() => {
+    $("dice-out").textContent = subs[n % subs.length];
+    if (++n > 14) { clearInterval(spin); $("dice-out").textContent = "📖 " + pick; if (!running()) $("subject").value = pick; }
+  }, 80);
+};
+$("focus-open").onclick = () => { show("dark", true); toolsTick(); };
+$("dark-close").onclick = () => show("dark", false);
+$("pomo").onclick = () => {
+  sound ??= window.AudioContext ? new AudioContext() : null;
+  pomoStart = pomoStart ? 0 : Date.now(); pomoPhase = "";
+  $("pomo").textContent = pomoStart ? "⏹️ وقّف البومودورو" : "🍅 بومودورو ٢٥/٥";
+  if (!pomoStart) $("pomo-out").textContent = "";
+};
+$("breathe").onclick = () => { breatheStart = Date.now(); toolsTick(); };
+async function start() {
+  const base = "https://www.gstatic.com/firebasejs/10.12.2/";
+  const [A, U, D] = await Promise.all(["app","auth","firestore"].map(n => import(base + "firebase-" + n + ".js")));
+  const app = A.initializeApp(firebaseConfig);
+  const auth = U.getAuth(app), db = D.getFirestore(app);
+  let user = null, stops = [], listening = false, seen = null;
+  $("login").onsubmit = e => {
+    e.preventDefault();
+    U.signInWithEmailAndPassword(auth, $("email").value.trim(), $("pass").value).catch(fail);
+  };
+  $("out").onclick = () => U.signOut(auth);
+  document.querySelectorAll("[data-w]").forEach(b => b.onclick = () => {
+    const w = b.dataset.w;
+    if (players[w]) return alert("هذا الاسم مربوط بحساب ثاني");
+    D.setDoc(D.doc(db,"players",w), {uid:user.uid, timer:null}).catch(fail);
+  });
+  $("add").onclick = () => {
+    const s = (prompt("اسم المادة؟") || "").trim();
+    if (s) D.setDoc(D.doc(db,"config","subjects"), {list:D.arrayUnion(s)}, {merge:true}).catch(fail);
+  };
+  $("toggle").onclick = () => {
+    const ref = D.doc(db,"players",mine), t = running();
+    if (!t) {
+      const subject = $("subject").value;
+      if (!subject) return alert("ضيف مادة أولاً");
+      return D.updateDoc(ref, {timer:{subject, start:Date.now(), acc:0, began:Date.now()}}).catch(fail);
+    }
+    const now = Date.now();
+    const batch = D.writeBatch(db);
+    batch.set(D.doc(db,"players",mine,"sessions",String(now)), {
+      at: now, subject: t.subject,
+      secs: elapsed(t), parts: capParts(liveParts(t)), ...(t.began ? {from:t.began} : {})
+    });
+    batch.update(ref, {timer:null});
+    batch.commit().catch(fail);
+  };
+  $("rest").onclick = () => {
+    const t = running(); if (!t) return;
+    const now = Date.now(), acc = (t.acc || 0) + (t.start ? now - t.start : 0);
+    D.updateDoc(D.doc(db,"players",mine), {timer:{...t, start:t.start ? null : now, acc, parts:t.start ? liveParts(t) : liveParts({...t, start:null})}}).catch(fail);
+  };
+  $("goal").onchange = () => D.updateDoc(D.doc(db,"players",mine), {goal:Number($("goal").value)}).catch(fail);
+  $("photo").onchange = async () => {
+    const file = $("photo").files[0]; if (!file) return;
+    try {
+      const img = new Image(), url = URL.createObjectURL(file);
+      img.src = url; await img.decode();
+      const c = document.createElement("canvas"); c.width = c.height = 256;
+      const side = Math.min(img.width, img.height);
+      c.getContext("2d").drawImage(img, (img.width-side)/2, (img.height-side)/2, side, side, 0, 0, 256, 256);
+      URL.revokeObjectURL(url);
+      await D.setDoc(D.doc(db,"config","photos"), {[mine]: c.toDataURL("image/jpeg", 0.8)}, {merge:true});
+      $("msg").textContent = "انحفظت الصورة ✅";
+    } catch (e) { fail(e); }
+  };
+  removeSession = id => {
+    if (confirm("تمسح هاي الجلسة؟ ما ترجع")) D.deleteDoc(D.doc(db,"players",mine,"sessions",id)).catch(fail);
+  };
+  $("exam").onchange = () => D.setDoc(D.doc(db,"config","exam"), {date:$("exam").value}).catch(fail);
+  save = patch => D.updateDoc(D.doc(db,"players",mine), patch).catch(fail);
+  IDS.forEach(w => $("mood-"+w).onchange = () => save({mood:{v:$("mood-"+w).value, day:day(Date.now())}}));
+  $("cal-who").onchange = render;
+  $("cal-prev").onclick = () => { calShift--; render(); };
+  $("cal-next").onclick = () => { calShift++; render(); };
+  // الشات
+  const chatFail = e => alert("خطأ بالشات: " + (e.code || e.message));
+  async function send(text, sticker) {
+    if (!text || !mine) return;
+    const ref = D.doc(db,"config","chat"), msg = {w:mine, text, at:Date.now(), ...(sticker ? {sticker} : {})};
+    try {
+      if (messages.length < 150) await D.setDoc(ref, {list:D.arrayUnion(msg)}, {merge:true});
+      else await D.setDoc(ref, {list:[...messages.slice(-99), msg]});
+    } catch (e) { chatFail(e); }
+  }
+  $("chat-form").onsubmit = e => {
+    e.preventDefault();
+    const text = $("chat-text").value.trim();
+    $("chat-text").value = "";
+    send(text);
+  };
+  document.querySelectorAll("#chat-quick button").forEach(b => b.onclick = () => send(b.textContent));
+  $("stickers").replaceChildren(...Object.keys(STICKERS).map(code => {
+    const b = el("button");
+    b.type = "button";
+    b.append(stickerImg(code));
+    b.onclick = () => { show("stickers", false); send(STICKERS[code], code); };
+    return b;
+  }));
+  $("sticker-btn").onclick = () => {
+    show("stickers", $("stickers").classList.contains("hide"));
+    $("chat-list").scrollTop = $("chat-list").scrollHeight;
+  };
+  $("toast").onclick = () => { show("toast", false); if ($("chat").classList.contains("hide")) $("chat-open").onclick(); };
+  $("chat-open").onclick = () => {
+    show("chat", $("chat").classList.contains("hide"));
+    show("stickers", false);
+    $("chat-open").classList.remove("new");
+    show("toast", false);
+    markRead();
+    drawChat();
+  };
+  // إشعارات تيليگرام (التوكن محفوظ بقاعدة البيانات، مو بالكود)
+  let tg = {};
+  const api = async (method, params = {}) => {
+    let r;
+    try { r = await (await fetch(`https://api.telegram.org/bot${tg.token}/${method}?${new URLSearchParams(params)}`, {signal: AbortSignal.timeout?.(10000)})).json(); }
+    catch { throw new Error("تيليگرام ما ينفتح من هذا النت (محجوب بالعراق، يحتاج VPN)"); }
+    if (!r.ok) throw new Error(r.description);
+    return r.result;
+  };
+  const tgStatus = () => {
+    if (!mine) return;
+    $("tg-status").textContent = !tg.token ? "البوت بعده ما مضاف" : IDS.map(w => `${NAME[w]}: ${tg[w] ? "مربوط ✅" : "مو مربوط"}`).join(" · ");
+    show("tg-open", !!tg.name); show("tg-link", !!tg.token);
+    if (tg.name) $("tg-open").href = `https://t.me/${tg.name}?start=${mine}`;
+  };
+  $("tg-save").onclick = async () => {
+    const out = t => $("tg-status").textContent = t;
+    const token = $("tg-token").value.match(/\d{5,}:[A-Za-z0-9_-]{30,}/)?.[0];
+    if (!token) return out("❌ هذا مو توكن كامل. شكله أرقام ثم نقطتين : ثم حروف طويلة");
+    out("دا أفحص التوكن…");
+    const old = tg.token; tg.token = token;
+    let bot;
+    try { bot = await api("getMe"); }
+    catch (e) { tg.token = old; return out("❌ تيليگرام ما قبل التوكن: " + e.message); }
+    try { await D.setDoc(D.doc(db,"config","telegram"), {token, name:bot.username}); }
+    catch (e) { tg.token = old; return out("❌ التوكن صحيح بس ما انحفظ بقاعدة البيانات: " + (e.code || e.message)); }
+    $("tg-token").value = "";
+    alert("انحفظ البوت ✅ هسه اضغط: افتح البوت");
+  };
+  $("tg-link").onclick = async () => {
+    try {
+      const updates = await api("getUpdates");
+      const found = updates.reverse().find(u => u.message?.text === "/start " + mine);
+      if (!found) return alert("ما لگيت رسالتك. افتح البوت من الزر رقم ١ واضغط Start وبعدين ارجع");
+      await D.setDoc(D.doc(db,"config","telegram"), {[mine]: found.message.chat.id}, {merge:true});
+      await api("sendMessage", {chat_id: found.message.chat.id, text:"تم الربط ✅ هنا راح توصلك النكزات"});
+    } catch (e) { alert("ما صار الربط: " + e.message); }
+  };
+  let lastPoke = 0;
+  $("poke").onclick = async () => {
+    const other = mine === "m" ? "a" : "m", out = t => $("poke-out").textContent = t;
+    if (Date.now() - lastPoke < 60000) return out("انتظر دقيقة قبل نكزة ثانية 😅");
+    lastPoke = Date.now();
+    const text = `📣 ${NAME[mine]} ينكزك: قوم اقرا! لا تتكاسل`;
+    send(text);
+    // واتساب: يشتغل بالعراق، تختار صاحبك وتضغط إرسال
+    const status = el("div", "انكتبت بالدردشة ✅");
+    const wa = el("a", "📲 دزها لـ" + NAME[other] + " بالواتساب", "wa");
+    wa.href = "https://wa.me/?text=" + encodeURIComponent(text + "\n" + location.href);
+    wa.target = "_blank"; wa.rel = "noopener";
+    $("poke-out").replaceChildren(status, wa);
+    if (!tg.token || !tg[other]) return;
+    try { await api("sendMessage", {chat_id: tg[other], text: text + "\n" + location.href}); status.textContent = "وصله إشعار تيليگرام ✅"; }
+    catch (e) { lastPoke = 0; status.textContent = "إشعار تيليگرام ما وصل، استعمل الواتساب 👇"; }
+  };
+  function listen() {
+    stops.push(D.onSnapshot(D.doc(db,"config","telegram"), snap => { tg = snap.data() || {}; tgStatus(); }, fail));
+    $("hist-who").value = mine;
+    stops.push(D.onSnapshot(D.doc(db,"config","exam"), snap => {
+      const v = snap.data()?.date; $("exam").value = v || "";
+      const n = v ? Math.round((new Date(v + "T00:00") - day(Date.now())) / 86400000) : null;
+      $("left").textContent = n === null ? "—" : n > 0 ? `باقي ${n} يوم` : n === 0 ? "اليوم! بالتوفيق" : "خلص";
+    }, fail));
+    listening = true;
+    IDS.forEach(w => stops.push(D.onSnapshot(D.collection(db,"players",w,"sessions"), snap => {
+      sessions[w] = snap.docs.map(d => ({...d.data(), id:d.id})); render();
+    }, fail)));
+    stops.push(D.onSnapshot(D.doc(db,"config","photos"), snap => {
+      const p = snap.data() || {};
+      IDS.forEach(w => { if (p[w]) $("img-"+w).src = p[w]; });
+    }, fail));
+    stops.push(D.onSnapshot(D.doc(db,"config","subjects"), snap => {
+      list = snap.data()?.list || []; render();
+    }, fail));
+    show("chat-open", true);
+    stops.push(D.onSnapshot(D.doc(db,"config","chat"), snap => {
+      messages = snap.data()?.list || [];
+      const lastMsg = messages.at(-1);
+      // أول فتحة: اللي ما قريته. بعدها: الجديد بس
+      const after = seen ?? readAt();
+      const fresh = messages.filter(x => x.at > after && x.w !== mine);
+      seen = lastMsg?.at || 0;
+      if (!$("chat").classList.contains("hide")) markRead();
+      else if (fresh.length) { $("chat-open").classList.add("new"); toast(fresh); }
+      drawChat();
+    }, chatFail));
+  }
+  U.onAuthStateChanged(auth, u => {
+    user = u; stops.forEach(f => f()); stops = []; listening = false; seen = null; histDay = null;
+    pingAt = 0; players = {}; sessions = {m:[], a:[]}; list = []; messages = []; mine = null;
+    IDS.forEach(w => $("img-"+w).src = "data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==");
+    show("login", !u); show("out", !!u); show("app", false); show("who", false);
+    show("chat", false); show("chat-open", false); show("toast", false); $("chat-list").replaceChildren();
+    $("msg").textContent = u ? "ديحمّل…" : "سجّل دخولك";
+    if (!u) return;
+    stops.push(D.onSnapshot(D.collection(db,"players"), {includeMetadataChanges:true}, snap => {
+      players = {}; snap.forEach(d => players[d.id] = d.data());
+      mine = IDS.find(w => players[w]?.uid === u.uid) || null;
+      if (document.visibilityState === "visible") ping();
+      show("who", !mine); show("app", !!mine);
+      $("msg").textContent = mine ? "هلا " + NAME[mine] : "اختار اسمك";
+      if (mine && !listening && !snap.metadata.hasPendingWrites) listen();
+      render();
+    }, fail));
+  });
+}
+start().catch(fail);
+</script>
+</body>
+</html>
