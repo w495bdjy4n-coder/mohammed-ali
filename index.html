@@ -33,7 +33,7 @@ button{cursor:pointer;font-weight:900}
 #goal-m,#goal-a{background:var(--bg,#f7901e)}
 .mood{font-size:12px;padding:4px}.nav{width:auto;margin:0;padding:2px 12px}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0;text-align:center;font-size:12px}.cal>div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px}
-summary{cursor:pointer;font-weight:900;font-size:18px}.item{border-top:2px solid #141414;padding:8px 0;margin-top:8px}
+summary .small{display:block;font-weight:700}summary{cursor:pointer;font-weight:900;font-size:18px}.item{border-top:2px solid #141414;padding:8px 0;margin-top:8px}
 .face{width:88px;height:88px;border-radius:50%;border:4px solid #141414;object-fit:cover;background:#fdf3e1}
 .three{display:flex;gap:6px}.three button{font-size:13px;padding:6px}
 table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px;text-align:center}
@@ -73,20 +73,16 @@ body.xmas::after{content:"";position:fixed;inset:0;z-index:50;pointer-events:non
 @media (prefers-reduced-motion:reduce){body.xmas::after{animation:none;display:none}}
 body.xmas .box{border-color:#14532d;box-shadow:-5px 5px 0 #14532d}
 body.xmas h2{color:#fff;background:#14532d;border:3px solid #fff;border-radius:30px;text-align:center;padding:6px 12px}
-#tg-status,#tg-token,#tg-save,#tg-open,#tg-link{display:none!important}
 </style>
 </head>
 <body>
 <main>
-<div class="box"><h1>محمد وعلي</h1><div class="small">نسخة ١٩</div><div id="msg">ديحمّل…</div></div>
+<div class="box"><h1>محمد وعلي</h1><div class="small">نسخة ٢٠</div><div id="msg">ديحمّل…</div></div>
 <form id="login" class="box hide">
 <input id="email" type="email" placeholder="الإيميل" autocomplete="username" required>
 <input id="pass" type="password" placeholder="كلمة السر" autocomplete="current-password" required>
 <button class="go">دخول</button>
 </form>
-<div class="box hide" id="push-box"><b>🔔 الإشعارات</b>
-<div class="small" id="push-out">فعّلها حتى يوصلك إشعار من صاحبك والتطبيق مسدود</div>
-<button type="button" id="push-on">فعّل الإشعارات</button><button type="button" id="push-test" class="hide">🧪 دز إشعار تجريبي لجهازي</button></div>
 <div id="who" class="box hide">إنت منو؟<button type="button" data-w="m">محمد</button><button type="button" data-w="a">علي</button></div>
 <div id="app" class="hide">
 <h2>منو قرا أكثر؟</h2>
@@ -104,31 +100,11 @@ body.xmas h2{color:#fff;background:#14532d;border:3px solid #fff;border-radius:3
 <select id="subject"></select>
 <button id="add" type="button">+ مادة جديدة</button>
 </div>
-<div class="box hide" id="coach"><b>🧠 مدرّبك</b>
-<div id="coach-now" style="font-weight:900;margin-top:6px"></div>
-<div id="coach-list"></div>
-<div class="small" id="coach-note" style="margin-top:8px"></div></div>
-<details class="box"><summary>🎲 أدوات التركيز</summary>
-<button type="button" id="dice">🎲 شنو أقرا هسه؟</button><div id="dice-out" class="big"></div>
-<button type="button" id="focus-open">🌑 شاشة تركيز سودة</button>
-<button type="button" id="pomo">🍅 بومودورو ٢٥/٥</button><div id="pomo-out" class="big"></div>
-<button type="button" id="breathe">🫁 تنفس دقيقة</button><div id="breathe-out" class="big"></div>
+<div class="box">
 <button type="button" id="poke" class="go">📣 نكّز صاحبك</button><div id="poke-out" class="small"></div>
-<details class="item"><summary>🔔 ربط إشعارات الموبايل (تيليگرام)</summary>
-<div id="tg-status" class="small"></div>
-<input id="tg-token" type="password" placeholder="توكن البوت (مرة وحدة، واحد منكم)" autocomplete="off"><button type="button" id="tg-save">احفظ البوت</button>
-<a id="tg-open" class="hide" target="_blank" rel="noopener">١. افتح البوت واضغط Start</a>
-<button type="button" id="tg-link" class="hide">٢. تأكيد الربط</button></details>
-<input id="bet" placeholder="رهان الأسبوع: الخسران شيسوي؟" maxlength="200"><button type="button" id="bet-save">ثبّت الرهان</button><div id="bet-out"></div>
-<input id="park" placeholder="فكرة تشتتك؟ اكتبها وكمّل قراية" maxlength="200"><button type="button" id="park-add">خزّنها لبعدين</button><div id="park-list"></div>
-</details>
-<details class="box"><summary>⭐ شلون أحصل XP؟</summary>
-<div class="item">📖 كل دقيقة قراية = ١ XP</div>
-<div class="item">🔥 قريت البارحة واليوم = ٢٥ XP زيادة</div>
-<div class="item">💪 وصلت ساعتين بيوم = ٥٠ XP زيادة</div>
-<div class="item">⬆️ المستوى ٢ يحتاج ٢٠٠ XP، وكل مستوى بعده يزيد ١٠٠ على اللي قبله</div>
-<div class="item">🏷️ الألقاب: ١ مبتدئ · ٣ مجتهد · ٦ قوي · ١٠ محترف · ١٥ أسطورة</div>
-<div class="small item">مثل باقي الموقع، المادة ما تنحسب إلا إذا وصلت ربع ساعة باليوم.</div></details>
+<button type="button" id="dice">🎲 شنو أقرا هسه؟</button><div id="dice-out" class="big"></div><div id="dice-why" class="small" style="text-align:center"></div>
+<button type="button" id="focus-open">🌑 شاشة تركيز سودة</button>
+</div>
 <div class="box" id="duel"></div>
 <div class="box"><div>كم ساعة تريد تدرس اليوم؟</div>
 <select id="goal"></select>
@@ -136,17 +112,17 @@ body.xmas h2{color:#fff;background:#14532d;border:3px solid #fff;border-radius:3
 <div class="small" id="goal-text-a"></div><div class="bar"><div id="goal-a"></div></div>
 <div id="champ" style="margin-top:8px"></div></div>
 <div class="box">عد تنازلي للامتحان<div class="num" id="left">—</div><input id="exam" type="date"></div>
-<div class="box">آخر جلساتك<div id="log"></div></div>
+<details class="box"><summary>🕘 آخر جلساتك <span class="small" id="log-short"></span></summary><div id="log"></div></details>
 <div id="report"></div>
 <h2>كل مادة شكد اليوم؟</h2>
 <div class="box" id="subjects"></div>
-<div class="box"><b>📅 جدول القراية</b>
+<details class="box"><summary>📅 جدول القراية <span class="small" id="hist-short"></span></summary>
 <select id="hist-who"><option value="m">جدول محمد</option><option value="a">جدول علي</option></select>
 <div class="three"><button type="button" data-ago="0">اليوم</button><button type="button" data-ago="1">البارحة</button><button type="button" data-ago="7">قبل أسبوع</button></div>
 <input id="hist-date" type="date">
 <div id="hist-title" style="margin-top:8px"></div>
 <table><thead><tr><th>المادة</th><th>من</th><th>إلى</th><th>المدة</th></tr></thead><tbody id="hist-rows"></tbody></table>
-<div id="hist-sum" style="margin-top:8px"></div></div>
+<div id="hist-sum" style="margin-top:8px"></div></details>
 <div class="box">لون الموقع<select id="theme"><option value="#f7901e">برتقالي</option><option value="xmas">🎄 كرسمس</option><option value="#4cc3ff">أزرق</option><option value="#5ed88a">أخضر</option><option value="#ff8fc7">وردي</option><option value="#b9a1ff">بنفسجي</option><option value="#ff6b6b">أحمر</option><option value="#ffd43b">أصفر</option><option value="#2ed9c3">فيروزي</option><option value="#a9e34b">ليموني</option><option value="#d4a373">بني فاتح</option><option value="#adb5bd">رمادي</option><option value="#ffb4a2">مشمشي</option></select></div>
 <div class="box">صورتك<input id="photo" type="file" accept="image/*"></div>
 <h2>أيامي</h2>
@@ -435,92 +411,6 @@ function showLevel(w, streak) {
     el("div", lastSeen(players[w]?.seen))
   );
 }
-// المدرّب: يحلل جلساتي أنا بس (آخر ١٤ يوم) ويكول وين الضعف
-const BANDS = [["الصبح",5,12],["الظهر والعصر",12,17],["المغرب",17,21],["الليل",21,29]];
-const span = s => s < 3600 ? `${Math.floor(s/60)} دقيقة` : `${Math.floor(s/3600)} ساعة` + (s%3600 >= 60 ? ` و${Math.floor(s%3600/60)} دقيقة` : "");
-const nDays = n => n === 1 ? "يوم واحد" : n === 2 ? "يومين" : n <= 10 ? `${n} أيام` : `${n} يوم`;
-function coach() {
-  if (!mine) return;
-  show("coach", true);
-  const today = day(Date.now());
-  const items = counted(pieces(mine));
-  const past = items.filter(x => x.day < today);
-  const tips = [];
-  const first = past.length ? Math.min(...past.map(x => x.day)) : today;
-  const days = [];
-  for (let d = prevDay(today); d >= first && days.length < 14; d = prevDay(d))
-    days.push({d, secs: total(past.filter(x => x.day === d))});
-
-  // تنبيه اليوم
-  const starts = days.filter(x => x.secs).map(x => {
-    const t = new Date(Math.min(...past.filter(p => p.day === x.d).map(p => p.from)));
-    return t.getHours()*60 + t.getMinutes();
-  }).sort((a,b) => a - b);
-  const usual = starts.length >= 3 ? starts[Math.floor(starts.length/2)] : null;
-  const nowMin = new Date().getHours()*60 + new Date().getMinutes();
-  const done = total(items.filter(x => x.day === today));
-  let now = "";
-  if (!running() && !done && usual !== null && nowMin > usual + 30)
-    now = `⚠️ عادةً تبدي حوالي ${hm(new Date().setHours(0, usual, 0, 0))} واليوم بعدك ما بديت. ابدي بربع ساعة بس.`;
-  else if (!running() && !done && days.length && !days[0].secs)
-    now = "⚠️ البارحة ما قريت، لا تخليها يومين ورا بعض.";
-  $("coach-now").textContent = now;
-
-  if (days.length >= 3) {
-    const zero = days.filter(x => !x.secs).length;
-    tips.push(zero ? `📅 من آخر ${days.length} يوم، أكو ${nDays(zero)} ما قريت بيها.` : `🔥 آخر ${days.length} يوم ولا يوم ضيّعت.`);
-
-    const avg = total(days) / days.length;
-    if (days.length >= 7 && avg) {
-      const byName = new Map();
-      days.forEach(x => { const n = new Date(x.d).toLocaleDateString("ar-IQ", {weekday:"long"}); byName.set(n, [...(byName.get(n) || []), x.secs]); });
-      const [name, v] = [...byName].map(([n,a]) => [n, a.reduce((p,c) => p + c, 0) / a.length]).sort((a,b) => a[1] - b[1])[0];
-      if (v < avg * 0.6) tips.push(`📉 أضعف يوم عندك ${name} (معدلك بيه ${span(v)}). خططله من قبل.`);
-    }
-
-    // أوقات اليوم
-    const bands = BANDS.map(() => 0);
-    visible(mine).forEach(x => partsOf(x).forEach(q => {
-      for (let a = Math.max(q.s, days[days.length-1].d); a < Math.min(q.e, today);) {
-        const next = new Date(a); next.setHours(next.getHours() + 1, 0, 0, 0);
-        const b = Math.min(q.e, next.getTime()), h = new Date(a).getHours(), hh = h < 5 ? h + 24 : h;
-        bands[BANDS.findIndex(z => hh >= z[1] && hh < z[2])] += (b - a) / 1000;
-        a = b;
-      }
-    }));
-    const all = bands.reduce((a,b) => a + b, 0);
-    if (all) {
-      const best = bands.indexOf(Math.max(...bands)), worst = bands.indexOf(Math.min(...bands));
-      const pct = i => Math.round(bands[i]/all*100);
-      tips.push(`⏰ أقوى وقتك ${BANDS[best][0]} (${pct(best)}٪)، ${bands[worst] ? `وأضعف وقت ${BANDS[worst][0]} (${pct(worst)}٪)` : `و${BANDS[worst][0]} ما تقرا بيه أبد`}. خلي المادة الصعبة ${BANDS[best][0]}.`);
-    }
-
-    // هذا الأسبوع مقابل اللي قبله
-    if (days.length >= 14) {
-      const a = total(days.slice(0,7)), b = total(days.slice(7));
-      if (b && a < b * 0.8) tips.push(`🐢 نزلت: آخر ٧ أيام ${span(a)}، واللي قبلها ${span(b)}.`);
-      else if (b && a > b * 1.2) tips.push(`🚀 صعدت: آخر ٧ أيام ${span(a)}، واللي قبلها ${span(b)}.`);
-    }
-  }
-
-  // مادة مهملة
-  const last = {};
-  items.forEach(x => { last[x.subject] = Math.max(last[x.subject] || 0, x.day); });
-  const old = Object.entries(last).filter(([s]) => !list.length || list.includes(s))
-    .map(([s,d]) => [s, Math.round((today - d) / 86400000)]).filter(x => x[1] >= 3).sort((a,b) => b[1] - a[1])[0];
-  if (old) tips.push(`📚 ${old[0]} صارلك ${nDays(old[1])} ما فاتحها.`);
-
-  // متى تاخذ أول استراحة
-  const breaks = visible(mine).filter(x => x.at >= today - 14*86400000 && x.parts?.length > 1);
-  if (breaks.length >= 3) {
-    const before = breaks.reduce((a,x) => a + (x.parts[0].e - x.parts[0].s) / 1000, 0) / breaks.length;
-    tips.push(`😮‍💨 غالباً تاخذ أول استراحة بعد ${span(before)}. جرّب تصمد ٥ دقايق زيادة.`);
-  }
-
-  $("coach-list").replaceChildren(...tips.map(t => el("div", t, "item")));
-  $("coach-note").textContent = days.length < 3 ? "بعدني أتعرّف عليك. بعد كم يوم قراية أكدر أكلك وين ضعفك." : "";
-}
-setInterval(coach, 60000);
 function render() {
   if (!mine) return;
   const subs = [...new Set([...list, ...IDS.flatMap(w => sessions[w].map(s => s.subject))])].filter(Boolean);
@@ -529,9 +419,7 @@ function render() {
   if (chosen) $("subject").value = chosen;
   extras();
   report();
-  tools();
-  coach();
-  $("log").replaceChildren(...visible(mine).sort((x,y) => y.at - x.at).slice(0,5).map(x => {
+  $("log").replaceChildren(...visible(mine).sort((x,y) => y.at - x.at).slice(0,30).map(x => {
     const row = el("div", "", "row");
     const del = el("button", "مسح"); del.style.width = "auto"; del.style.padding = "0 12px";
     del.onclick = () => removeSession(x.id);
@@ -539,6 +427,10 @@ function render() {
     row.append(info, del);
     return row;
   }));
+  const latest = visible(mine).reduce((a,x) => !a || x.at > a.at ? x : a, null);
+  $("log-short").textContent = latest ? `آخر وحدة: ${latest.subject} · ${clock(latest.secs)} · ${when(latest.at)}` : "بعد ماكو جلسات";
+  const todaySecs = between(mine, day(Date.now()), Infinity);
+  $("hist-short").textContent = "اليوم: " + clock(todaySecs) + " · دوس حتى تشوف الكل";
   $("toggle").textContent = running() ? "وقّف واحفظ" : "ابدأ القراية";
   $("subject").disabled = !!running();
   $("goal").value = players[mine]?.goal || 4;
@@ -628,7 +520,7 @@ document.querySelectorAll("[data-ago]").forEach(b => b.onclick = () => {
   histDay = ago ? d.getTime() : null;
   drawHistory();
 });
-const setTheme = c => { document.body?.classList.toggle("xmas", c === "xmas"); document.body?.style.setProperty("--bg", c === "xmas" ? "#ff6b6b" : c); $("theme").value = c; };
+const setTheme = c => { document.body?.classList.toggle("xmas", c === "xmas"); document.body?.style.setProperty("--bg", c === "xmas" ? "#ff6b6b" : c); $("theme").value = c; document.querySelector('meta[name="theme-color"]').content = c === "xmas" ? "#a50f1c" : c; };
 // الكرسمس هو البداية؛ مفتاح جديد حتى اللون القديم المحفوظ ما يغطي عليه
 let savedTheme = null;
 try { savedTheme = localStorage.getItem("theme2"); } catch {}
@@ -636,65 +528,52 @@ setTheme(savedTheme || "xmas");
 $("theme").onchange = () => { setTheme($("theme").value); try { localStorage.setItem("theme2", $("theme").value); } catch {} };
 $("goal").replaceChildren(...Array.from({length:12}, (_,i) => { const o = el("option", (i+1) + " ساعة"); o.value = i+1; return o; }));
 // أدوات التركيز
-let pomoStart = 0, pomoPhase = "", breatheStart = 0, sound = null;
+let sound = null;
 function ding() {
   navigator.vibrate?.(400);
   if (!sound) return;
   const o = sound.createOscillator(); o.connect(sound.destination); o.frequency.value = 880; o.start(); o.stop(sound.currentTime + 0.6);
-}
-function tools() {
-  if (!mine) return;
-  const bet = IDS.map(w => players[w]?.bet).filter(Boolean).sort((x,y) => y.at - x.at)[0];
-  $("bet-out").textContent = bet ? "🤝 الرهان: " + bet.v : "";
-  const parked = players[mine]?.parked || [];
-  $("park-list").replaceChildren(...parked.map((text,i) => {
-    const row = el("div", "", "line"), del = el("button", "مسح");
-    del.type = "button"; del.onclick = () => save({parked: parked.filter((_,k) => k !== i)});
-    row.append(el("span", text), del);
-    return row;
-  }));
 }
 function toolsTick() {
   if (!mine) return;
   const t = running();
   $("dark-clock").textContent = clock(elapsed(t));
   $("dark-sub").textContent = t ? (t.start ? t.subject : "استراحة") : "شغّل المؤقت أول";
-  if (pomoStart) {
-    const s = Math.floor((Date.now() - pomoStart)/1000) % 1800, phase = s < 1500 ? "w" : "r";
-    if (pomoPhase && phase !== pomoPhase) ding();
-    pomoPhase = phase;
-    $("pomo-out").textContent = (phase === "w" ? "ركّز " : "استرح ") + clock((phase === "w" ? 1500 : 1800) - s).slice(3);
-  }
-  if (breatheStart) {
-    const s = Math.floor((Date.now() - breatheStart)/1000);
-    $("breathe-out").textContent = s >= 60 ? "👌 خلصت" : ["اسحب نفس","اثبت","طلّع النفس","اثبت"][Math.floor(s/4)%4] + " " + (4 - s%4);
-    if (s >= 60) breatheStart = 0;
-  }
 }
 setInterval(toolsTick, 500);
-const take = id => { const v = $(id).value.trim(); $(id).value = ""; return v; };
-$("bet-save").onclick = () => { const v = take("bet"); if (v) save({bet:{v, at:Date.now()}}); };
-$("park-add").onclick = () => { const v = take("park"); if (v) save({parked: [...(players[mine]?.parked || []), v]}); };
+// شنو أقرا هسه: كل المواد تاخذ دورها قبل ما تنعاد وحدة، والأقل قراية إلها فرصة أكبر
 $("dice").onclick = () => {
   const subs = [...$("subject").options].map(o => o.value); if (!subs.length) return;
   const items = counted(pieces(mine));
-  const got = name => items.filter(x => x.subject === name).reduce((a,x) => a + x.secs, 0);
-  const low = [...subs].sort((a,b) => got(a) - got(b)).slice(0,3), pick = low[Math.floor(Math.random()*low.length)];
+  const week = day(Date.now()) - 6*86400000;
+  const got = name => items.filter(x => x.subject === name && x.day >= week).reduce((a,x) => a + x.secs, 0);
+  let done = [];
+  try { done = JSON.parse(localStorage.getItem("dice-done-" + mine)) || []; } catch {}
+  const last = done[done.length-1];
+  done = done.filter(x => subs.includes(x));
+  let left = subs.filter(x => !done.includes(x));
+  if (!left.length) { done = []; left = subs.filter(x => subs.length === 1 || x !== last); }
+  const max = Math.max(...left.map(got), 1), weight = left.map(x => 1 + 2*(1 - got(x)/max));
+  let r = Math.random() * weight.reduce((a,b) => a + b, 0), pick = left[left.length-1];
+  for (let i = 0; i < left.length; i++) { r -= weight[i]; if (r < 0) { pick = left[i]; break; } }
+  done.push(pick);
+  try { localStorage.setItem("dice-done-" + mine, JSON.stringify(done)); } catch {}
+  $("dice-why").textContent = "";
+  $("dice").disabled = true;
   let n = 0;
   const spin = setInterval(() => {
     $("dice-out").textContent = subs[n % subs.length];
-    if (++n > 14) { clearInterval(spin); $("dice-out").textContent = "📖 " + pick; if (!running()) $("subject").value = pick; }
+    if (++n <= 14) return;
+    clearInterval(spin);
+    $("dice").disabled = false;
+    $("dice-out").textContent = "📖 " + pick;
+    const secs = got(pick);
+    $("dice-why").textContent = secs ? `قريتها ${Math.round(secs/60)} دقيقة بآخر ٧ أيام` : "ما قريتها بآخر ٧ أيام";
+    if (!running()) $("subject").value = pick;
   }, 80);
 };
 $("focus-open").onclick = () => { show("dark", true); toolsTick(); };
 $("dark-close").onclick = () => show("dark", false);
-$("pomo").onclick = () => {
-  sound ??= window.AudioContext ? new AudioContext() : null;
-  pomoStart = pomoStart ? 0 : Date.now(); pomoPhase = "";
-  $("pomo").textContent = pomoStart ? "⏹️ وقّف البومودورو" : "🍅 بومودورو ٢٥/٥";
-  if (!pomoStart) $("pomo-out").textContent = "";
-};
-$("breathe").onclick = () => { breatheStart = Date.now(); toolsTick(); };
 // الإشعارات: سيرفر صغير على Cloudflare يوصل النكزة لموبايل الصديق
 const PUSH_URL = "https://mohammed-ali-push.mohammed-ali-study.workers.dev/push";
 const PUSH_KEY = "BIZkWtztEcpKcpMi7rblQtrGK3TlYH06wdl9Y4Qp5nnbO0QaEB3OmiGNDiUkDjftub0kA17_PnxKHFcC1kBcneM";
@@ -707,31 +586,17 @@ async function subscribePush() {
   const sub = await reg.pushManager.getSubscription() ||
     await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:Uint8Array.from(raw, c => c.charCodeAt(0))});
   await savePush(sub.endpoint);
-  myEndpoint = sub.endpoint;
-  $("push-out").textContent = "الإشعارات مفعّلة على هذا الجهاز ✅";
-  show("push-on", false); show("push-test", true);
 }
-let savePush = async () => {}, myEndpoint = "";
+let savePush = async () => {};
+// إذا الإذن موجود تتفعل وحدها، وإلا ينطلب أول ما تلمس الشاشة
 function initPush() {
-  if (pushReady || !mine) return;
+  if (pushReady || !mine || !canPush()) return;
   pushReady = true;
-  show("push-box", true); show("push-on", true); show("push-test", false);
-  if (canPush() && Notification.permission === "granted") subscribePush().catch(e => { $("push-out").textContent = "ما تفعلت: " + e.message; });
+  if (Notification.permission === "granted") return void subscribePush().catch(() => {});
+  if (Notification.permission === "default") addEventListener("click", async () => {
+    try { if (await Notification.requestPermission() === "granted") await subscribePush(); } catch {}
+  }, {once:true});
 }
-$("push-on").onclick = async () => {
-  const out = t => $("push-out").textContent = t;
-  if (!canPush()) return out("هذا المتصفح ما يدعم الإشعارات. على الآيباد: زر المشاركة ← إضافة إلى الشاشة الرئيسية، وافتحه من الأيقونة");
-  try {
-    if (await Notification.requestPermission() !== "granted") return out("ما انطيت الإذن. فعّل الإشعارات للموقع من إعدادات الجهاز");
-    out("دا أفعّل…");
-    await subscribePush();
-  } catch (e) { out("ما تفعلت: " + e.message); }
-};
-$("push-test").onclick = () => {
-  $("push-out").textContent = "سد التطبيق هسه، الإشعار يوصل بعد ١٠ ثواني…";
-  // الإرسال من الـ service worker حتى يكمل إذا انسد التطبيق
-  navigator.serviceWorker.ready.then(reg => reg.active.postMessage({test:myEndpoint, url:PUSH_URL}));
-};
 // نتيجة: true وصل، false فشل، null الصديق ما فعّل
 function notifyFriend() {
   if (Date.now() - lastNotify < 20000) return notifying;
@@ -844,44 +709,6 @@ async function start() {
     markRead();
     drawChat();
   };
-  // إشعارات تيليگرام (التوكن محفوظ بقاعدة البيانات، مو بالكود)
-  let tg = {};
-  const api = async (method, params = {}) => {
-    let r;
-    try { r = await (await fetch(`https://api.telegram.org/bot${tg.token}/${method}?${new URLSearchParams(params)}`, {signal: AbortSignal.timeout?.(10000)})).json(); }
-    catch { throw new Error("تيليگرام ما ينفتح من هذا النت (محجوب بالعراق، يحتاج VPN)"); }
-    if (!r.ok) throw new Error(r.description);
-    return r.result;
-  };
-  const tgStatus = () => {
-    if (!mine) return;
-    $("tg-status").textContent = !tg.token ? "البوت بعده ما مضاف" : IDS.map(w => `${NAME[w]}: ${tg[w] ? "مربوط ✅" : "مو مربوط"}`).join(" · ");
-    show("tg-open", !!tg.name); show("tg-link", !!tg.token);
-    if (tg.name) $("tg-open").href = `https://t.me/${tg.name}?start=${mine}`;
-  };
-  $("tg-save").onclick = async () => {
-    const out = t => $("tg-status").textContent = t;
-    const token = $("tg-token").value.match(/\d{5,}:[A-Za-z0-9_-]{30,}/)?.[0];
-    if (!token) return out("❌ هذا مو توكن كامل. شكله أرقام ثم نقطتين : ثم حروف طويلة");
-    out("دا أفحص التوكن…");
-    const old = tg.token; tg.token = token;
-    let bot;
-    try { bot = await api("getMe"); }
-    catch (e) { tg.token = old; return out("❌ تيليگرام ما قبل التوكن: " + e.message); }
-    try { await D.setDoc(D.doc(db,"config","telegram"), {token, name:bot.username}); }
-    catch (e) { tg.token = old; return out("❌ التوكن صحيح بس ما انحفظ بقاعدة البيانات: " + (e.code || e.message)); }
-    $("tg-token").value = "";
-    alert("انحفظ البوت ✅ هسه اضغط: افتح البوت");
-  };
-  $("tg-link").onclick = async () => {
-    try {
-      const updates = await api("getUpdates");
-      const found = updates.reverse().find(u => u.message?.text === "/start " + mine);
-      if (!found) return alert("ما لگيت رسالتك. افتح البوت من الزر رقم ١ واضغط Start وبعدين ارجع");
-      await D.setDoc(D.doc(db,"config","telegram"), {[mine]: found.message.chat.id}, {merge:true});
-      await api("sendMessage", {chat_id: found.message.chat.id, text:"تم الربط ✅ هنا راح توصلك النكزات"});
-    } catch (e) { alert("ما صار الربط: " + e.message); }
-  };
   let lastPoke = 0;
   $("poke").onclick = async () => {
     const other = mine === "m" ? "a" : "m", out = t => $("poke-out").textContent = t;
@@ -889,18 +716,12 @@ async function start() {
     lastPoke = Date.now();
     const text = `📣 ${NAME[mine]} ينكزك: قوم اقرا! لا تتكاسل`;
     send(text);
-    // واتساب: يشتغل بالعراق، تختار صاحبك وتضغط إرسال
-    const status = el("div", "انكتبت بالدردشة ✅");
-    const wa = el("a", "📲 دزها لـ" + NAME[other] + " بالواتساب", "wa");
-    wa.href = "https://wa.me/?text=" + encodeURIComponent(text + "\n" + location.href);
-    wa.target = "_blank"; wa.rel = "noopener";
-    $("poke-out").replaceChildren(status, wa);
+    out("دا أدز…");
     const sent = await notifyFriend();
-    status.textContent = sent ? "وصل الإشعار لموبايله ✅" : sent === null ? NAME[other] + " بعده ما فعّل الإشعارات، استعمل الواتساب 👇" : "الإشعار ما وصل، استعمل الواتساب 👇";
+    out(sent ? "وصل الإشعار لموبايله ✅" : sent === null ? NAME[other] + " بعده ما فعّل الإشعارات، بس انكتبت بالدردشة" : "الإشعار ما وصل، بس انكتبت بالدردشة");
   };
   savePush = endpoint => D.updateDoc(D.doc(db,"players",mine), {push:D.arrayUnion(endpoint)});
   function listen() {
-    stops.push(D.onSnapshot(D.doc(db,"config","telegram"), snap => { tg = snap.data() || {}; tgStatus(); }, fail));
     $("hist-who").value = mine;
     stops.push(D.onSnapshot(D.doc(db,"config","exam"), snap => {
       const v = snap.data()?.date; $("exam").value = v || "";
@@ -933,7 +754,7 @@ async function start() {
   }
   U.onAuthStateChanged(auth, u => {
     user = u; stops.forEach(f => f()); stops = []; listening = false; seen = null; histDay = null;
-    pingAt = 0; pushReady = false; show("push-box", false); players = {}; sessions = {m:[], a:[]}; list = []; messages = []; mine = null;
+    pingAt = 0; pushReady = false; players = {}; sessions = {m:[], a:[]}; list = []; messages = []; mine = null;
     IDS.forEach(w => $("img-"+w).src = "data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==");
     show("login", !u); show("out", !!u); show("app", false); show("who", false);
     show("chat", false); show("chat-open", false); show("toast", false); $("chat-list").replaceChildren();
